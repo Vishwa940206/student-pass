@@ -122,3 +122,67 @@ textarea.input { min-height: 96px; resize: vertical; padding-top: 14px; font: in
 
 /* Phones: the signed-in name and Sign out live in the More sheet, so the header fits. */
 @media (max-width: 600px) { .nav-right .nav-user { display: none; } }
+
+/* ── Coming-soon page ("/" before launch) ── */
+/* The page is self-contained: hide the site menu, mobile bar and footer, and the top offset. */
+body:has(.coming-soon) > .nav, body:has(.coming-soon) .appbar, body:has(.coming-soon) > footer, body:has(.coming-soon) > .backdrop { display: none !important; }
+main:has(> .coming-soon) { padding: 0 !important; }
+.coming-soon { position: relative; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; overflow: hidden; isolation: isolate;
+  padding: calc(20px + env(safe-area-inset-top)) clamp(20px, 5vw, 64px) calc(20px + env(safe-area-inset-bottom)); }
+.cs-glow { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.cs-glow span { position: absolute; border-radius: 50%; filter: blur(80px); opacity: .55; }
+.cs-glow .g1 { width: 46vw; height: 46vw; left: -12vw; top: -14vw; background: color-mix(in oklab, var(--mint) 70%, transparent); animation: csDrift 22s ease-in-out infinite alternate; }
+.cs-glow .g2 { width: 38vw; height: 38vw; right: -10vw; top: 10vh; background: color-mix(in oklab, var(--lilac) 70%, transparent); animation: csDrift 26s ease-in-out infinite alternate-reverse; }
+.cs-glow .g3 { width: 30vw; height: 30vw; left: 30vw; bottom: -16vw; background: color-mix(in oklab, var(--cyan) 60%, transparent); animation: csDrift 30s ease-in-out infinite alternate; }
+[data-theme="dark"] .cs-glow span { opacity: .28; }
+@keyframes csDrift { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(4vw, 3vh, 0) scale(1.08); } }
+
+.cs-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.cs-top .brand { text-decoration: none; }
+.cs-main { flex: 1; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(24px, 5vw, 72px); align-items: center; padding: clamp(28px, 6vh, 72px) 0; max-width: 1240px; width: 100%; margin: 0 auto; }
+.cs-copy { display: flex; flex-direction: column; gap: 22px; }
+.cs-copy .h-hero { margin: 0; }
+.cs-copy .lead { margin: 0; max-width: 560px; }
+.cs-pulse { animation: csPulse 2.4s ease-in-out infinite; }
+@keyframes csPulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--mint) 60%, transparent); } 50% { box-shadow: 0 0 0 7px transparent; } }
+.cs-form { width: 100%; }
+.cs-form > svg { color: var(--text-3); flex-shrink: 0; }
+.cs-note { color: var(--text-3); margin-top: -10px; padding-left: 18px; }
+.cs-joined { display: flex; gap: 14px; align-items: flex-start; max-width: 560px; padding: 16px 18px; border-radius: 24px;
+  background: color-mix(in oklab, var(--mint) 16%, var(--surface)); border: 1px solid color-mix(in oklab, var(--mint) 45%, transparent); animation: chipIn .5s var(--ease) both; }
+.cs-tick { width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--mint); color: #06301B; flex-shrink: 0; }
+.cs-inst { display: flex; gap: 8px; margin-top: 10px; }
+.cs-inst .input { flex: 1; min-height: 40px; }
+.cs-features { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; padding: 0; }
+.cs-features li { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--text-2);
+  background: color-mix(in oklab, var(--surface) 70%, transparent); border: 1px solid var(--line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.cs-features .dot { width: 8px; height: 8px; border-radius: 50%; }
+
+.cs-visual { position: relative; min-height: 440px; display: flex; align-items: center; justify-content: center; }
+.cs-ring { position: absolute; width: min(520px, 90%); aspect-ratio: 1; border-radius: 50%; border: 1px solid color-mix(in oklab, var(--mint) 40%, transparent);
+  box-shadow: 0 0 0 40px color-mix(in oklab, var(--mint) 6%, transparent), 0 0 0 90px color-mix(in oklab, var(--mint) 3%, transparent); }
+.cs-card { position: relative; width: min(440px, 92%); transform: rotate(-6deg); animation: float 7s ease-in-out infinite alternate; --r: -6deg; filter: drop-shadow(0 40px 60px rgba(0, 0, 0, .22)); }
+.cs-chip-a { top: 12%; right: 4%; }
+.cs-chip-b { top: 30%; left: 0; }
+.cs-chip-c { bottom: 10%; right: 10%; animation-delay: .5s, 2.2s; }
+.cs-chip-c svg { background: var(--cyan); color: #032B33; }
+
+.cs-foot { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--text-3); max-width: 1240px; width: 100%; margin: 0 auto; }
+.cs-links { display: flex; gap: 18px; }
+.cs-links a { color: var(--text-2); text-decoration: none; }
+.cs-links a:hover { color: var(--text); }
+
+@media (max-width: 900px) {
+  .cs-main { grid-template-columns: 1fr; padding-top: 24px; }
+  .cs-visual { min-height: 320px; order: -1; }
+  .cs-card { width: min(340px, 82%); }
+  .cs-chip-b { left: 2%; }
+}
+@media (max-width: 520px) {
+  .cs-visual { min-height: 260px; }
+  .cs-chip-a { top: 4%; right: 0; }
+  .cs-chip-c { bottom: 2%; right: 2%; }
+  .cs-chip-b { display: none; }
+  .cs-note { padding-left: 4px; }
+}
+@media (prefers-reduced-motion: reduce) { .cs-glow span, .cs-card, .cs-pulse { animation: none; } }

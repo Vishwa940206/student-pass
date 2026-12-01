@@ -5,6 +5,9 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { Icon, Logo } from "@/components/Icon";
 import { api, authChanged, fetchMe, toast, type Me } from "@/lib/client";
 import { AREA_GROUPS, AREAS } from "@/lib/design";
+import { COMING_SOON } from "@/lib/site";
+
+const HOME = COMING_SOON ? "/home" : "/"; // "/" is the coming-soon page until launch
 
 const readTheme = () => (document.documentElement.dataset.theme === "dark" ? "dark" : "light") as "light" | "dark";
 const subscribeTheme = (cb: () => void) => {
@@ -60,7 +63,7 @@ export function Nav() {
     await api("/auth/logout", { method: "POST" });
     authChanged();
     toast("Signed out");
-    router.push("/");
+    router.push(HOME);
   };
 
   const role = me?.user.role;
@@ -73,12 +76,12 @@ export function Nav() {
   return (
     <>
       <header className="nav" id="nav">
-        <Link className="brand" href="/" aria-label="Student Pass home">
+        <Link className="brand" href={HOME} aria-label="Student Pass home">
           <span className="brand-mark"><Logo size={16} /></span>
           <span className="brand-word">Student Pass</span>
         </Link>
         <nav className="nav-links" aria-label="Main">
-          <Link href="/" aria-current={cur("/")}>Home</Link>
+          <Link href={HOME} aria-current={cur(HOME)}>Home</Link>
           <div ref={megaRef} style={{ display: "contents" }}>
             <button type="button" className="nav-prod" aria-expanded={mega} aria-controls="mega" onClick={(e) => { e.stopPropagation(); setMega((m) => !m); }}>
               Products
@@ -134,7 +137,7 @@ export function Nav() {
 
       {/* Mobile / tablet app bar (design: Home · Offers · My Pass · Shop · More). */}
       <nav className="appbar" aria-label="App">
-        <Link href="/" aria-current={cur("/")}><Icon name="i-home" size={22} /><span>Home</span></Link>
+        <Link href={HOME} aria-current={cur(HOME)}><Icon name="i-home" size={22} /><span>Home</span></Link>
         <Link href="/offers" aria-current={cur("/offers")}><Icon name="i-gift" size={22} /><span>Offers</span></Link>
         <Link href={centre[0]} className="ab-pass" aria-current={cur(centre[0])}>
           <span className="fab"><Icon name="i-qr" size={24} /></span><span>{centre[1]}</span>

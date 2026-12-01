@@ -983,3 +983,12 @@ model ListingResponse {
 
   @@id([listingId, studentId])
 }
+
+// ───────────────────────── Launch waitlist (coming-soon page) ─────────────────────────
+
+model WaitlistEntry {
+  id          String   @id @default(cuid())
+  email       String   @unique
+  institution String? // free text, optional
+  createdAt   DateTime @default(now())
+}

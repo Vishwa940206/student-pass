@@ -119,6 +119,12 @@ Notes:
 - **Row Level Security** is enabled on every table (migration `enable_row_level_security`). With no policies, Supabase's public Data API can't read anything, while the app (connecting as the table owner) works normally. **Every new table needs `ENABLE ROW LEVEL SECURITY` in its migration.**
 - The POS relies on transactions and row locks, which work through the transaction pooler (6543).
 
+## Coming soon / launch
+
+While `NEXT_PUBLIC_COMING_SOON` is unset (or anything but `false`), `/` shows the coming-soon page: no site menu or footer, a "Notify me" waitlist, and a partner sign-in link. The full home stays at `/home` (unlisted), and every other page works as normal. Waitlist sign-ups appear in `/admin`, with a CSV download.
+
+**To launch:** in Vercel, set `NEXT_PUBLIC_COMING_SOON=false`, then redeploy. The value is baked in at build time, so a redeploy is needed.
+
 ## Deploying (Vercel + Supabase)
 
 1. Set up Supabase as above. Commit `prisma/certs/supabase-ca.crt` (it's public, and `next.config.ts` bundles it with the server functions).

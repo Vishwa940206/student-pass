@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/Icon";
 import { area } from "@/lib/design";
+import { COMING_SOON } from "@/lib/site";
 
 const a = (id: string) => area(id).href;
 
@@ -11,7 +12,7 @@ export function Footer() {
       <div className="wrap">
         <div className="foot-grid">
           <div className="foot-brand">
-            <Link className="brand" href="/"><span className="brand-mark"><Logo /></span><span className="brand-word">Student Pass</span></Link>
+            <Link className="brand" href={COMING_SOON ? "/home" : "/"}><span className="brand-mark"><Logo /></span><span className="brand-word">Student Pass</span></Link>
             <p className="muted small" style={{ margin: "12px 0 0", maxWidth: 280 }}>
               The student super app for Sri Lanka. Offers, shopping, payments, finance and campus life, with one verified pass.
             </p>
