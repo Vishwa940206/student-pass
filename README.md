@@ -73,6 +73,8 @@ For local dev, set `DATABASE_URL="postgresql://postgres:postgres@localhost:54329
 | Verify the institution's students | | | ✓ |
 | Staff, branding, programmes | | | ✓ |
 
+**Bulk staff import.** `pnpm exec tsx scripts/import-staff.ts --institution <slug> --input staff.json --out ~/Documents/logins.csv [--dry-run]` creates many staff accounts at once (`[{name, email, role}]`, role ADMIN, LECTURER or COUNSELLOR). Existing emails are skipped. One-time passwords go to the output CSV (owner-only permissions): send them privately, then delete it. Never commit staff lists or that file.
+
 **Institution OS.** Enquiries (`Lead`) move New → Contacted → Counselling, then via an `Application` through Under review → Offer issued → Accepted → Deposit paid → Enrolled. The lead's stage follows its application, and rejected or withdrawn applications mark the lead lost. Every change is written to the lead's timeline. Counsellors can reassign only their own leads. The BI brain's actions (uncontacted enquiries, stalled applications, waiting verifications, overdue grading, nearly full events) are computed from live records, filtered by role. Branding (display name, tagline, colour, logo as PNG/JPEG/WebP ≤ 256 KB, no SVG) appears on the portal, Campus Life, the enquiry page and the preview.
 
 **LMS.** Courses have modules and lessons (published or draft). Students mark lessons done, submit assignments (text and/or link; locked once graded) and see their attendance. Staff take attendance per session (present, late, absent, excused). Learners under 75% attendance are flagged at risk.
