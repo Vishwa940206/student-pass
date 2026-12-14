@@ -11,6 +11,19 @@ const DEV_PASSWORD = "studentpass";
 async function main() {
   const passwordHash = await hashPassword(DEV_PASSWORD);
 
+  // Coffee programme: start every dev seed from a clean slate (scripts/smoke-coffee.sh sets it up).
+  await db.coffeeAdjustment.deleteMany();
+  await db.coffeeRedemption.deleteMany();
+  await db.coffeeSettlement.deleteMany();
+  await db.coffeePayment.deleteMany();
+  await db.couponQrToken.deleteMany();
+  await db.coupon.deleteMany();
+  await db.couponImport.deleteMany();
+  await db.coffeeProduct.deleteMany();
+  await db.coffeeSponsor.deleteMany();
+  await db.coffeeAudit.deleteMany();
+  await db.merchant.updateMany({ data: { coffeePartner: false } });
+
   const inst: Record<string, string> = {};
   for (const [name, shortName, district, type] of INSTS) {
     const slug = slugify(shortName);

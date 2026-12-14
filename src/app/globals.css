@@ -186,3 +186,35 @@ main:has(> .coming-soon) { padding: 0 !important; }
   .cs-note { padding-left: 4px; }
 }
 @media (prefers-reduced-motion: reduce) { .cs-glow span, .cs-card, .cs-pulse { animation: none; } }
+
+/* ── Coffee Redeem ── */
+.coffee { display: flex; flex-direction: column; gap: 22px; }
+.coffee-head { display: flex; flex-direction: column; gap: 8px; }
+.coffee-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.coffee-qr-card { padding: 28px; display: flex; justify-content: center; }
+.coffee-live { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; max-width: 420px; }
+.coffee-qr { width: min(100%, 360px); }
+.coffee-timer { font-variant-numeric: tabular-nums; color: var(--text-2); }
+.coffee-timer b { color: var(--text); }
+.coffee-instr { font-size: 18px; font-weight: 600; text-align: center; margin: 0; }
+.coffee-wait { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding: 30px 10px; max-width: 420px; }
+.coffee-cup, .coffee-done { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; font-size: 40px; background: var(--surface-2); }
+.coffee-done { background: var(--mint); color: #0b2e1c; font-weight: 800; }
+.coffee-bill > div { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.coffee-bill > div:last-child { border-bottom: 0; }
+.coffee-bill .total { font-size: 18px; }
+.pill-ok { white-space: nowrap; display: inline-block; padding: 2px 10px; border-radius: var(--r-pill); background: color-mix(in oklab, var(--mint) 45%, var(--surface)); font-size: 12px; font-weight: 700; }
+.pill { display: inline-block; padding: 2px 10px; border-radius: var(--r-pill); background: var(--surface-2); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.pill.warn { background: color-mix(in oklab, var(--sun) 45%, var(--surface)); }
+.pill.bad { background: color-mix(in oklab, #ff5a5a 30%, var(--surface)); }
+.pill.good { background: color-mix(in oklab, var(--mint) 45%, var(--surface)); }
+.cf-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-bottom: 16px; }
+.cf-filters .field { margin: 0; }
+.cf-table-wrap { overflow-x: auto; }
+.cf-table-wrap td.num, .cf-table-wrap th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.till-result { border-radius: var(--r-md); padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+.till-result.ok { background: color-mix(in oklab, var(--mint) 22%, var(--surface)); }
+.till-result.bad { background: color-mix(in oklab, #ff5a5a 16%, var(--surface)); }
+.cf-bars { display: flex; align-items: flex-end; gap: 3px; height: 120px; padding-top: 8px; }
+.cf-bars span { flex: 1; min-width: 2px; max-width: 28px; background: var(--text); border-radius: 3px 3px 0 0; opacity: .85; }
+@media (max-width: 860px) { .coffee-grid { grid-template-columns: 1fr; } .coffee-qr-card { padding: 18px; } }

@@ -255,7 +255,7 @@ export function PosTill() {
 interface Detector { detect(src: CanvasImageSource): Promise<{ rawValue: string }[]> }
 declare global { interface Window { BarcodeDetector?: new (o: { formats: string[] }) => Detector } }
 
-function Scanner({ onCode, disabled }: { onCode: (code: string) => void; disabled: boolean }) {
+export function Scanner({ onCode, disabled, prefix = "SP1." }: { onCode: (code: string) => void; disabled: boolean; prefix?: string }) {
   const [on, setOn] = useState(false);
   const supported = useSyncExternalStore(noop, () => !!window.BarcodeDetector, () => false);
   const video = useRef<HTMLVideoElement>(null);
@@ -276,14 +276,14 @@ function Scanner({ onCode, disabled }: { onCode: (code: string) => void; disable
       const tick = async () => {
         if (stopped || !video.current) return;
         const codes = await detector.detect(video.current).catch(() => []);
-        const hit = codes.find((c) => c.rawValue.startsWith("SP1."));
+        const hit = codes.find((c) => c.rawValue.startsWith(prefix));
         if (hit) { setOn(false); onCodeRef.current(hit.rawValue); return; }
         raf = requestAnimationFrame(tick);
       };
       tick();
     }).catch(() => { setOn(false); toast("Camera unavailable. Paste the code instead"); });
     return () => { stopped = true; cancelAnimationFrame(raf); stream?.getTracks().forEach((t) => t.stop()); };
-  }, [on]);
+  }, [on, prefix]);
 
   if (!supported) return <span className="tiny">Camera scanning isn’t supported in this browser (try Chrome or Edge on Android). Paste the code below instead.</span>;
   return (

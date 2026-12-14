@@ -12,6 +12,7 @@ export const AREAS: Area[] = [
   { id: "shop", group: "Students", name: "Student Shop", icon: "i-cart", tint: "var(--sun)", one: "Books, laptops, subscriptions & merch", href: "/shop" },
   { id: "pay", group: "Students", name: "Pay", icon: "i-card", tint: "var(--lilac)", one: "Fees, top-ups, bills & subscriptions", href: "/campus?tab=fees" },
   { id: "loans", group: "Students", name: "Student loans", icon: "i-coin", tint: "var(--sun)", one: "Tuition, device & study-abroad finance", href: "/preview#/p?id=loans" },
+  { id: "coffee", group: "Students", name: "Coffee Redeem", icon: "i-gift", tint: "var(--mint)", one: "One free coffee a week with your pass", href: "/coffee" },
   { id: "rewards", group: "Students", name: "Pass Points", icon: "i-star", tint: "var(--lilac)", one: "Earn on everything, unlock tiers", href: "/rewards" },
   { id: "pass", group: "Students", name: "Student Pass", icon: "i-qr", tint: "var(--mint)", one: "Your verified digital & physical pass", href: "/pass" },
   { id: "pathways", group: "Study & life", name: "Offerletter", icon: "i-path", tint: "var(--sun)", one: "Assessment, programmes & applications", href: "/preview#/p?id=pathways" },

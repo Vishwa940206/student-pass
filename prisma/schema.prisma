@@ -39,7 +39,7 @@ model User {
   eventsCreated    Event[]
   coursesTaught    Course[]
   gradesGiven      Grade[]
-  leadsOwned       Lead[]          @relation("Counsellor")
+  leadsOwned       Lead[]              @relation("Counsellor")
   leadActivities   LeadActivity[]
   sessionsTaken    AttendanceSession[]
   invoicesCreated  Invoice[]
@@ -91,7 +91,7 @@ model Institution {
   payhereSecretEnc  String?
   payhereSandbox    Boolean @default(true)
 
-  students       StudentProfile[]
+  students        StudentProfile[]
   sponsoredOffers Offer[]
 
   staff         InstitutionStaff[]
@@ -106,6 +106,12 @@ model Institution {
   knowledge     KnowledgeEntry[]
   conversations Conversation[]
   proposals     ProposalRequest[]
+
+  coffeeSponsors    CoffeeSponsor[]
+  coupons           Coupon[]
+  coffeeRedemptions CoffeeRedemption[]
+  coffeeSettlements CoffeeSettlement[]
+  coffeePayments    CoffeePayment[]
 }
 
 enum VerificationStatus {
@@ -140,19 +146,22 @@ model StudentProfile {
   authorizations Authorization[]
   redemptions    Redemption[]
 
-  rsvps      EventRsvp[]
-  clubs      ClubMember[]
-  enrolments Enrolment[]
-  grades     Grade[]
-  progress    LessonProgress[]
-  attendance  Attendance[]
-  submissions Submission[]
-  invoices    Invoice[]
-  chats       Conversation[]
+  rsvps        EventRsvp[]
+  clubs        ClubMember[]
+  enrolments   Enrolment[]
+  grades       Grade[]
+  progress     LessonProgress[]
+  attendance   Attendance[]
+  submissions  Submission[]
+  invoices     Invoice[]
+  chats        Conversation[]
   points       PointsEntry[]
   rewardsTaken RewardRedemption[]
   reservations Reservation[]
   responses    ListingResponse[]
+
+  coupons           Coupon[]
+  coffeeRedemptions CoffeeRedemption[]
 
   @@unique([institutionId, studentNumber])
 }
@@ -169,6 +178,15 @@ model Merchant {
   staff     MerchantStaff[]
   offers    Offer[]
   products  Product[]
+
+  coffeePartner     Boolean            @default(false) // runs the coffee coupon programme
+  coffeeProducts    CoffeeProduct[]
+  coffeeSponsors    CoffeeSponsor[]
+  couponImports     CouponImport[]
+  coupons           Coupon[]
+  coffeeRedemptions CoffeeRedemption[]
+  coffeeSettlements CoffeeSettlement[]
+  coffeePayments    CoffeePayment[]
 }
 
 model MerchantLocation {
@@ -183,14 +201,17 @@ model MerchantLocation {
   authorizations Authorization[]
   offerLinks     OfferLocation[]
 
+  coffeeRedemptions CoffeeRedemption[]
+
   @@unique([merchantId, code])
 }
 
 model MerchantStaff {
-  userId     String   @id
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  merchantId String
-  merchant   Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  userId       String            @id
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  merchantId   String
+  merchant     Merchant          @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  merchantRole MerchantStaffRole @default(STAFF)
 }
 
 // ───────────────────────── Offers ─────────────────────────
@@ -215,10 +236,10 @@ enum DiscountType {
 }
 
 model Offer {
-  id          String       @id @default(cuid())
-  slug        String       @unique
+  id          String      @id @default(cuid())
+  slug        String      @unique
   merchantId  String?
-  merchant    Merchant?    @relation(fields: [merchantId], references: [id])
+  merchant    Merchant?   @relation(fields: [merchantId], references: [id])
   title       String
   benefit     String
   howTo       String
@@ -226,7 +247,7 @@ model Offer {
   badge       String // short display word from the prototype ("Brew", "AI", …)
   channel     Channel
   districts   String[] // empty = available everywhere / online
-  status      OfferStatus  @default(DRAFT)
+  status      OfferStatus @default(DRAFT)
   externalUrl String? // provider-managed plans (redeemed on the provider's site)
 
   discountType     DiscountType?
@@ -743,20 +764,20 @@ enum PaymentStatus {
 }
 
 model Payment {
-  id               String        @id @default(cuid())
-  invoiceId        String
-  invoice          Invoice       @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
-  amountCents      Int
-  method           PaymentMethod
-  status           PaymentStatus
-  reference        String? // receipt no. / bank ref (manual) or gateway payment id
-  gatewayOrderId   String?       @unique // the order_id we send to the gateway
-  gatewayStatus    String? // last raw status_code from the gateway
-  payerName        String? // set when someone else paid through a family pay link
-  recordedById     String? // staff who recorded a manual payment
-  recordedBy       User?         @relation(fields: [recordedById], references: [id], onDelete: SetNull)
-  createdAt        DateTime      @default(now())
-  updatedAt        DateTime      @updatedAt
+  id             String        @id @default(cuid())
+  invoiceId      String
+  invoice        Invoice       @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  amountCents    Int
+  method         PaymentMethod
+  status         PaymentStatus
+  reference      String? // receipt no. / bank ref (manual) or gateway payment id
+  gatewayOrderId String?       @unique // the order_id we send to the gateway
+  gatewayStatus  String? // last raw status_code from the gateway
+  payerName      String? // set when someone else paid through a family pay link
+  recordedById   String? // staff who recorded a manual payment
+  recordedBy     User?         @relation(fields: [recordedById], references: [id], onDelete: SetNull)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
 
   @@index([invoiceId])
 }
@@ -953,7 +974,7 @@ enum ListingKind {
 }
 
 model Listing {
-  id            String       @id @default(cuid())
+  id            String      @id @default(cuid())
   kind          ListingKind
   title         String
   organisation  String // employer or landlord shown to students
@@ -961,11 +982,11 @@ model Listing {
   district      String
   pay           String // "LKR 1,200 / hour", "LKR 35,000 / month"
   postedById    String
-  postedBy      User         @relation(fields: [postedById], references: [id])
+  postedBy      User        @relation(fields: [postedById], references: [id])
   institutionId String? // set = only that institution's students see it
-  open          Boolean      @default(true)
+  open          Boolean     @default(true)
   expiresAt     DateTime?
-  createdAt     DateTime     @default(now())
+  createdAt     DateTime    @default(now())
 
   responses ListingResponse[]
 
@@ -991,4 +1012,223 @@ model WaitlistEntry {
   email       String   @unique
   institution String? // free text, optional
   createdAt   DateTime @default(now())
+}
+
+// ───────────────────────── Coffee coupons (partner café, e.g. Barista) ─────────────────────────
+// The partner uploads coupon codes per university. Students get one coffee a week (max 4 a
+// month, 48 a year). The partner gives a discount (25% by default); the rest is paid by the
+// student's university if it sponsors the programme, otherwise by the student at the till.
+// Money is stored in cents and snapshotted on every redemption.
+
+enum MerchantStaffRole {
+  ADMIN // partner admin: coupons, prices, reports, settlements
+  STAFF // till staff: scan and redeem
+}
+
+enum CouponStatus {
+  AVAILABLE // in the university's pool
+  ASSIGNED // held for one student until redeemed
+  USED
+  EXPIRED
+  VOID
+}
+
+enum CoffeePayer {
+  INSTITUTION // the university pays the partner (settlement)
+  STUDENT // the student pays the remainder at the till
+}
+
+model CoffeeProduct {
+  id         String   @id @default(cuid())
+  merchantId String
+  merchant   Merchant @relation(fields: [merchantId], references: [id])
+  name       String // also the coupon "category" used in uploads
+  priceCents Int
+  isDefault  Boolean  @default(false)
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  coupons Coupon[]
+
+  @@unique([merchantId, name])
+}
+
+// Universities whose students' coffees are paid for by the university.
+model CoffeeSponsor {
+  merchantId    String
+  merchant      Merchant    @relation(fields: [merchantId], references: [id])
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id])
+  createdAt     DateTime    @default(now())
+
+  @@id([merchantId, institutionId])
+}
+
+model CouponImport {
+  id             String   @id @default(cuid())
+  merchantId     String
+  merchant       Merchant @relation(fields: [merchantId], references: [id])
+  fileName       String
+  uploadedById   String
+  uploadedByName String
+  total          Int
+  imported       Int
+  duplicates     Int
+  invalid        Int
+  byInstitution  Json // [{ institutionId, name, count }]
+  createdAt      DateTime @default(now())
+
+  coupons Coupon[]
+
+  @@index([merchantId, createdAt])
+}
+
+model Coupon {
+  id            String          @id @default(cuid())
+  merchantId    String
+  merchant      Merchant        @relation(fields: [merchantId], references: [id])
+  institutionId String
+  institution   Institution     @relation(fields: [institutionId], references: [id])
+  importId      String
+  import        CouponImport    @relation(fields: [importId], references: [id])
+  codeHash      String // sha256 of the normalised code: duplicate detection without the code
+  codeEnc       String // AES-GCM; only partner admins and platform admins can read it
+  codeLast4     String
+  productId     String?
+  product       CoffeeProduct?  @relation(fields: [productId], references: [id])
+  discountBps   Int             @default(2500) // 2500 = 25%
+  expiresAt     DateTime?
+  status        CouponStatus    @default(AVAILABLE)
+  assignedToId  String?
+  assignedTo    StudentProfile? @relation(fields: [assignedToId], references: [id])
+  assignedAt    DateTime?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  tokens     CouponQrToken[]
+  redemption CoffeeRedemption?
+
+  @@unique([merchantId, codeHash])
+  @@index([merchantId, institutionId, status])
+  @@index([assignedToId, status])
+}
+
+// 60-second QR tokens. Only the hash is stored; a new one supersedes the previous.
+model CouponQrToken {
+  id          String    @id @default(cuid())
+  couponId    String
+  coupon      Coupon    @relation(fields: [couponId], references: [id], onDelete: Cascade)
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  scannedAt   DateTime?
+  scannedById String?
+  usedAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([couponId, expiresAt])
+}
+
+model CoffeeRedemption {
+  id             String            @id @default(cuid())
+  ref            String            @unique // receipt ref, e.g. CF-7K2M9Q
+  idempotencyKey String            @unique
+  couponId       String            @unique
+  coupon         Coupon            @relation(fields: [couponId], references: [id])
+  merchantId     String
+  merchant       Merchant          @relation(fields: [merchantId], references: [id])
+  institutionId  String
+  institution    Institution       @relation(fields: [institutionId], references: [id])
+  studentId      String
+  student        StudentProfile    @relation(fields: [studentId], references: [id])
+  locationId     String
+  location       MerchantLocation  @relation(fields: [locationId], references: [id])
+  staffId        String
+  staffName      String
+  productName    String
+  priceCents     Int // snapshot at redemption
+  discountBps    Int
+  discountCents  Int
+  payableCents   Int // price − discount; paid by `payer`
+  payer          CoffeePayer
+  day            DateTime          @db.Date // Asia/Colombo calendar day
+  settlementId   String?
+  settlement     CoffeeSettlement? @relation(fields: [settlementId], references: [id])
+  createdAt      DateTime          @default(now())
+
+  @@index([merchantId, institutionId, day])
+  @@index([studentId, createdAt])
+}
+
+// One per partner, university and day. Created when a day is finalised or disputed;
+// open days are previewed live from redemptions. Finalised rows are locked: corrections
+// go in as adjustments.
+model CoffeeSettlement {
+  id              String      @id @default(cuid())
+  merchantId      String
+  merchant        Merchant    @relation(fields: [merchantId], references: [id])
+  institutionId   String
+  institution     Institution @relation(fields: [institutionId], references: [id])
+  day             DateTime    @db.Date
+  redemptions     Int         @default(0)
+  grossCents      Int         @default(0)
+  discountCents   Int         @default(0)
+  payableCents    Int         @default(0)
+  finalizedAt     DateTime?
+  finalizedById   String?
+  finalizedByName String?
+  disputedAt      DateTime?
+  disputeNote     String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  items       CoffeeRedemption[]
+  adjustments CoffeeAdjustment[]
+
+  @@unique([merchantId, institutionId, day])
+}
+
+model CoffeePayment {
+  id              String      @id @default(cuid())
+  merchantId      String
+  merchant        Merchant    @relation(fields: [merchantId], references: [id])
+  institutionId   String
+  institution     Institution @relation(fields: [institutionId], references: [id])
+  amountCents     Int
+  paidOn          DateTime    @db.Date
+  reference       String
+  note            String?
+  recordedById    String
+  recordedByName  String
+  confirmedAt     DateTime?
+  confirmedById   String?
+  confirmedByName String?
+  createdAt       DateTime    @default(now())
+
+  @@index([merchantId, institutionId, paidOn])
+}
+
+model CoffeeAdjustment {
+  id            String           @id @default(cuid())
+  settlementId  String
+  settlement    CoffeeSettlement @relation(fields: [settlementId], references: [id])
+  amountCents   Int // + adds to what the university owes, − reduces it
+  reason        String
+  createdById   String
+  createdByName String
+  createdAt     DateTime         @default(now())
+}
+
+model CoffeeAudit {
+  id            String   @id @default(cuid())
+  merchantId    String
+  institutionId String?
+  actorId       String
+  actorName     String
+  action        String // e.g. coupons.import, price.update, settlement.finalize
+  entityId      String?
+  detail        Json?
+  createdAt     DateTime @default(now())
+
+  @@index([merchantId, createdAt])
 }

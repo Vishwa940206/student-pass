@@ -12,6 +12,7 @@ import { CrmPanel } from "./CrmPanel";
 import { AdmissionsPanel, SettingsPanel } from "./AdmissionsSettings";
 import { AiPanel, FeesPanel, PaymentsSettings, ServicesPanel } from "./FinanceAiServices";
 import { StaffPanel } from "./StaffPanel";
+import { CoffeeSettlement } from "./CoffeeSettlement";
 
 export type StaffRole = "ADMIN" | "LECTURER" | "COUNSELLOR";
 export interface StaffMember { id: string; name: string; email: string; staffRole: StaffRole; createdAt: string }
@@ -41,6 +42,7 @@ const TABS: readonly (readonly [string, string, readonly StaffRole[], string?])[
   ["admissions", "Admissions", ["ADMIN", "COUNSELLOR"], "admissions"],
   ["ai", "AI assistant", ["ADMIN", "COUNSELLOR"], "ai"],
   ["fees", "Fees", ["ADMIN"], "fees"],
+  ["coffee", "Barista settlement", ["ADMIN"]],
   ["students", "Students", ["ADMIN"]],
   ["notices", "Notices", ["ADMIN", "LECTURER"]],
   ["events", "Events", ["ADMIN", "LECTURER"]],
@@ -143,6 +145,7 @@ export function InstitutionView() {
       {tab === "admissions" && <AdmissionsPanel key={JSON.stringify(filter ?? {})} initial={filter} />}
       {tab === "settings" && isAdmin && <SettingsPanel onBrandingChange={load} extra={<PaymentsSettings />} />}
       {tab === "fees" && isAdmin && <FeesPanel />}
+      {tab === "coffee" && isAdmin && <CoffeeSettlement />}
       {tab === "ai" && <AiPanel isAdmin={isAdmin} slug={data.institution.slug} />}
       {tab === "services" && isAdmin && <ServicesPanel />}
 

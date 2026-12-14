@@ -116,6 +116,14 @@ export function PassView() {
               </div>
             );
           })}
+          {verified && (
+            <Link href="/coffee" className="card" style={{ padding: 24, display: "flex", flexDirection: "column", gap: 8, background: "linear-gradient(160deg,color-mix(in oklab,var(--mint) 35%,transparent),var(--surface))" }}>
+              <span className="tag" style={{ background: "var(--mint)", alignSelf: "flex-start" }}>☕ Coffee Redeem</span>
+              <h3 className="h-card" style={{ margin: 0 }}>Your weekly coffee</h3>
+              <span className="small muted">Show a 60-second QR at the café. One a week, up to 4 a month.</span>
+              <span className="small"><b>Open Coffee Redeem →</b></span>
+            </Link>
+          )}
           {verified && !info.perks.length && (
             <div className="card" style={{ padding: 24 }}>
               <span className="tag soft">{info.institution.shortName}</span>
