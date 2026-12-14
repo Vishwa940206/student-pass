@@ -31,8 +31,11 @@ export function handler<C>(fn: (req: Request, ctx: C) => Promise<Response>) {
         if (origin && new URL(origin).host !== new URL(req.url).host) {
           throw new ApiError(403, "BAD_ORIGIN", "Cross-origin request blocked");
         }
+        // Bodies must be JSON (forms can't be posted cross-site as JSON). A POST with no body has no
+        // content type at all, and on Vercel no reliable content-length either, so only a declared
+        // non-JSON type is refused.
         const type = req.headers.get("content-type") ?? "";
-        if (req.headers.get("content-length") !== "0" && req.body && !type.includes("application/json")) {
+        if (type && !type.includes("application/json")) {
           throw new ApiError(415, "UNSUPPORTED_MEDIA_TYPE", "Send JSON");
         }
       }
