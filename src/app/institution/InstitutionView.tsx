@@ -12,16 +12,15 @@ import { CrmPanel } from "./CrmPanel";
 import { AdmissionsPanel, SettingsPanel } from "./AdmissionsSettings";
 import { AiPanel, FeesPanel, PaymentsSettings, ServicesPanel } from "./FinanceAiServices";
 import { StaffPanel } from "./StaffPanel";
-import { ShiftsPanel } from "./ShiftsPanel";
 
-export type StaffRole = "ADMIN" | "LECTURER" | "COUNSELLOR" | "HR";
+export type StaffRole = "ADMIN" | "LECTURER" | "COUNSELLOR";
 export interface StaffMember { id: string; name: string; email: string; staffRole: StaffRole; createdAt: string }
 export interface PortalCourse {
   id: string; code: string; name: string; enrolled: number; lecturer: { id: string; name: string } | null;
   assignments: { id: string; title: string; dueAt: string; maxMarks: number; graded: number }[];
 }
 export interface Portal {
-  me: { id: string; name: string; staffRole: StaffRole; shift: string | null };
+  me: { id: string; name: string; staffRole: StaffRole };
   institution: { id: string; name: string; shortName: string; slug: string };
   branding: { displayName: string; tagline: string | null; brandColor: string | null; logoUrl: string | null };
   modules: string[];
@@ -48,12 +47,11 @@ const TABS: readonly (readonly [string, string, readonly StaffRole[], string?])[
   ["clubs", "Clubs", ["ADMIN", "LECTURER"]],
   ["courses", "Courses", ["ADMIN", "LECTURER"]],
   ["staff", "Staff", ["ADMIN"]],
-  ["shifts", "Shifts", ["ADMIN", "HR"]],
   ["services", "Services", ["ADMIN"]],
   ["settings", "Settings", ["ADMIN"]],
 ];
 type Tab = string;
-const ROLE_NAME: Record<StaffRole, string> = { ADMIN: "Institution admin", LECTURER: "Lecturer", COUNSELLOR: "Counsellor", HR: "HR" };
+const ROLE_NAME: Record<StaffRole, string> = { ADMIN: "Institution admin", LECTURER: "Lecturer", COUNSELLOR: "Counsellor" };
 
 /** Submits a form as JSON, then toasts and reloads. Returns false (and toasts) on failure. */
 export async function submit(path: string, json: unknown, ok: string, after: () => void, method = "POST") {
@@ -118,7 +116,6 @@ export function InstitutionView() {
 
   const isAdmin = data.me.staffRole === "ADMIN";
   const tabs = TABS.filter(([, , roles, mod]) => roles.includes(data.me.staffRole) && (!mod || data.modules.includes(mod))).map(([v, l]) => [v, l] as const);
-  const current = tabs.some(([v]) => v === tab) ? tab : tabs[0]?.[0];
   const brand = data.branding;
 
   return (
@@ -134,25 +131,24 @@ export function InstitutionView() {
             <h1 className="h-sec page-title" style={{ margin: 0 }}>{data.institution.name}.</h1>
           </div>
         </div>
-        <p className="r">Signed in as {data.me.name} · {ROLE_NAME[data.me.staffRole]}
-          <br /><span className="tiny">Your shift: {data.me.shift ?? "not set yet"}</span></p>
+        <p className="r">Signed in as {data.me.name} · {ROLE_NAME[data.me.staffRole]}</p>
       </div>
 
-      <Tabs tabs={tabs} value={current ?? ""} onChange={(t) => go(t)} label="Institution OS sections" />
+      <Tabs tabs={tabs} value={tab} onChange={(t) => go(t)} label="Institution OS sections" />
 
-      {current === "brain" && <BrainPanel go={go} />}
-      {current === "analytics" && <AnalyticsPanel />}
-      {current === "market" && <MarketPanel />}
-      {current === "crm" && <CrmPanel key={JSON.stringify(filter ?? {})} staff={data.staff} meId={data.me.id} isAdmin={isAdmin} initial={filter} />}
-      {current === "admissions" && <AdmissionsPanel key={JSON.stringify(filter ?? {})} initial={filter} />}
-      {current === "settings" && isAdmin && <SettingsPanel onBrandingChange={load} extra={<PaymentsSettings />} />}
-      {current === "fees" && isAdmin && <FeesPanel />}
-      {current === "ai" && <AiPanel isAdmin={isAdmin} slug={data.institution.slug} />}
-      {current === "services" && isAdmin && <ServicesPanel />}
+      {tab === "brain" && <BrainPanel go={go} />}
+      {tab === "analytics" && <AnalyticsPanel />}
+      {tab === "market" && <MarketPanel />}
+      {tab === "crm" && <CrmPanel key={JSON.stringify(filter ?? {})} staff={data.staff} meId={data.me.id} isAdmin={isAdmin} initial={filter} />}
+      {tab === "admissions" && <AdmissionsPanel key={JSON.stringify(filter ?? {})} initial={filter} />}
+      {tab === "settings" && isAdmin && <SettingsPanel onBrandingChange={load} extra={<PaymentsSettings />} />}
+      {tab === "fees" && isAdmin && <FeesPanel />}
+      {tab === "ai" && <AiPanel isAdmin={isAdmin} slug={data.institution.slug} />}
+      {tab === "services" && isAdmin && <ServicesPanel />}
 
-      {current === "students" && isAdmin && <VerificationQueue endpoint="/institution/verifications" embedded />}
+      {tab === "students" && isAdmin && <VerificationQueue endpoint="/institution/verifications" embedded />}
 
-      {current === "notices" && (
+      {tab === "notices" && (
         <div className="panel-grid">
           <form className="card panel" onSubmit={async (e) => {
             e.preventDefault();
@@ -177,7 +173,7 @@ export function InstitutionView() {
         </div>
       )}
 
-      {current === "events" && (
+      {tab === "events" && (
         <div className="panel-grid">
           <form className="card panel" onSubmit={async (e) => {
             e.preventDefault();
@@ -213,7 +209,7 @@ export function InstitutionView() {
         </div>
       )}
 
-      {current === "clubs" && (
+      {tab === "clubs" && (
         <div className="panel-grid">
           <form className="card panel" onSubmit={async (e) => {
             e.preventDefault();
@@ -237,9 +233,8 @@ export function InstitutionView() {
         </div>
       )}
 
-      {current === "courses" && <CoursesPanel courses={data.courses} staff={data.staff} reload={load} lms={data.modules.includes("lms")} />}
-      {current === "shifts" && <ShiftsPanel endpoint="/institution/shifts" meId={data.me.id} />}
-      {current === "staff" && isAdmin && <StaffPanel staff={data.staff} meId={data.me.id} reload={load} />}
+      {tab === "courses" && <CoursesPanel courses={data.courses} staff={data.staff} reload={load} lms={data.modules.includes("lms")} />}
+      {tab === "staff" && isAdmin && <StaffPanel staff={data.staff} meId={data.me.id} reload={load} />}
     </div>
   );
 }

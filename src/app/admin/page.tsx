@@ -5,7 +5,6 @@ import { PlatformOs } from "./PlatformOs";
 import { RewardsAdmin } from "./RewardsAdmin";
 import { CatalogueAdmin } from "./CatalogueAdmin";
 import { WaitlistAdmin } from "./WaitlistAdmin";
-import { ShiftsAdmin } from "./ShiftsAdmin";
 
 export const metadata: Metadata = { title: "Verifications" };
 
@@ -20,7 +19,6 @@ export default function AdminPage() {
         <WaitlistAdmin />
         <VerificationQueue />
         <InstitutionAccounts />
-        <ShiftsAdmin />
         <CatalogueAdmin />
         <PlatformOs />
         <RewardsAdmin />

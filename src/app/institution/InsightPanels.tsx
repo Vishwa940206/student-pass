@@ -25,7 +25,7 @@ const delta = (v: number, prev: number) => {
 export type Go = (tab: string, filter?: Record<string, string>) => void;
 
 interface Brain {
-  role: "ADMIN" | "LECTURER" | "COUNSELLOR" | "HR";
+  role: "ADMIN" | "LECTURER" | "COUNSELLOR";
   kpis: { enquiries: { value: number; prev: number }; applications: { value: number; prev: number }; enrolled: { value: number; prev: number }; openLeads: number; verified: number; pending: number };
   actions: { id: string; tone: "urgent" | "soon" | "info"; title: string; detail: string; count: number; tab: string; filter?: Record<string, string> }[];
 }

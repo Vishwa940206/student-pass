@@ -73,8 +73,6 @@ For local dev, set `DATABASE_URL="postgresql://postgres:postgres@localhost:54329
 | Verify the institution's students | | | ✓ |
 | Staff, branding, programmes | | | ✓ |
 
-**Staff shifts.** Institution admins and the HR role edit each staff member's working hours and days in the portal's **Shifts** tab (bulk "set 9:00–18:00 Mon–Fri for these people", overnight shifts allowed, every change logged). Platform admins do the same for any institution from `/admin` → Staff shifts. Staff see their own shift under their name in the portal. Test: `scripts/smoke-shifts.sh`.
-
 **Bulk staff import.** `pnpm exec tsx scripts/import-staff.ts --institution <slug> --input staff.json --out ~/Documents/logins.csv [--dry-run]` creates many staff accounts at once (`[{name, email, role}]`, role ADMIN, LECTURER or COUNSELLOR). Existing emails are skipped. One-time passwords go to the output CSV (owner-only permissions): send them privately, then delete it. Never commit staff lists or that file.
 
 **Institution OS.** Enquiries (`Lead`) move New → Contacted → Counselling, then via an `Application` through Under review → Offer issued → Accepted → Deposit paid → Enrolled. The lead's stage follows its application, and rejected or withdrawn applications mark the lead lost. Every change is written to the lead's timeline. Counsellors can reassign only their own leads. The BI brain's actions (uncontacted enquiries, stalled applications, waiting verifications, overdue grading, nearly full events) are computed from live records, filtered by role. Branding (display name, tagline, colour, logo as PNG/JPEG/WebP ≤ 256 KB, no SVG) appears on the portal, Campus Life, the enquiry page and the preview.

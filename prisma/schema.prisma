@@ -333,7 +333,6 @@ enum StaffRole {
   ADMIN // everything: staff, verification, settings, CRM, admissions, campus, courses
   LECTURER // announcements, events, clubs, courses, assignments, grades
   COUNSELLOR // CRM, admissions, analytics, market intelligence
-  HR // staff shifts (working hours and days)
 }
 
 model InstitutionStaff {
@@ -343,35 +342,8 @@ model InstitutionStaff {
   institution   Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
   staffRole     StaffRole   @default(LECTURER)
   createdAt     DateTime    @default(now())
-  shift         StaffShift?
 
   @@index([institutionId])
-}
-
-// A staff member's regular working hours. Edited by institution admins, HR and platform admins.
-model StaffShift {
-  userId      String           @id
-  staff       InstitutionStaff @relation(fields: [userId], references: [userId], onDelete: Cascade)
-  startTime   String // "HH:MM", 24-hour, Asia/Colombo
-  endTime     String // "HH:MM"; earlier than startTime = ends the next day
-  days        Int[] // 1 = Monday … 7 = Sunday
-  note        String?
-  updatedAt   DateTime         @updatedAt
-  updatedById String?
-}
-
-// Audit trail of shift edits (kept when the staff member is removed).
-model ShiftChange {
-  id            String   @id @default(cuid())
-  institutionId String
-  userId        String // whose shift
-  staffName     String
-  changedById   String?
-  changedByName String
-  summary       String // e.g. "09:00–18:00 Mon–Fri" or "cleared"
-  createdAt     DateTime @default(now())
-
-  @@index([institutionId, createdAt])
 }
 
 // ───────────────────────── Campus Life ─────────────────────────

@@ -2,9 +2,7 @@
 import { useState } from "react";
 import { api, toast } from "@/lib/client";
 import { fmtDate } from "@/lib/format";
-import { remove, type StaffMember, type StaffRole } from "./InstitutionView";
-
-const ROLE_LABEL: Record<StaffRole, string> = { ADMIN: "Admin", LECTURER: "Lecturer", COUNSELLOR: "Counsellor", HR: "HR" };
+import { remove, type StaffMember } from "./InstitutionView";
 
 /** One-time password reveal, shared with the platform admin page. */
 export function NewAccountNotice({ email, tempPassword, onDone }: { email: string; tempPassword: string; onDone: () => void }) {
@@ -48,7 +46,6 @@ export function StaffPanel({ staff, meId, reload }: { staff: StaffMember[]; meId
             <select className="select" id="s-role" name="staffRole" defaultValue="LECTURER">
               <option value="LECTURER">Lecturer: notices, events, clubs, courses, grades</option>
               <option value="COUNSELLOR">Counsellor: CRM, admissions, analytics, market</option>
-              <option value="HR">HR: staff shifts and working hours</option>
               <option value="ADMIN">Admin: everything, including staff, verification and settings</option>
             </select>
           </div>
@@ -59,7 +56,7 @@ export function StaffPanel({ staff, meId, reload }: { staff: StaffMember[]; meId
         <h3 className="h-card">{staff.length} staff</h3>
         {staff.map((s) => (
           <div key={s.id} className="list-row">
-            <div><b>{s.name}</b>{s.id === meId && <span className="tiny"> (you)</span>}<div className="meta">{s.email} · {ROLE_LABEL[s.staffRole]} · since {fmtDate(s.createdAt)}</div></div>
+            <div><b>{s.name}</b>{s.id === meId && <span className="tiny"> (you)</span>}<div className="meta">{s.email} · {s.staffRole === "ADMIN" ? "Admin" : s.staffRole === "COUNSELLOR" ? "Counsellor" : "Lecturer"} · since {fmtDate(s.createdAt)}</div></div>
             {s.id !== meId && <button className="btn btn-ghost btn-sm" onClick={() => remove(`/institution/staff/${s.id}`, `${s.name}’s access (they’ll be signed out)`, reload)}>Remove</button>}
           </div>
         ))}

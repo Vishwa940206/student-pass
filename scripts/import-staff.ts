@@ -4,7 +4,7 @@
  *   pnpm exec tsx scripts/import-staff.ts --institution ic --input staff.json --out ~/Documents/logins.csv [--dry-run]
  *
  * staff.json: [{ "name": "Ruwan Fernando", "email": "ruwan@example.lk", "role": "LECTURER" }, ...]
- * role: ADMIN | LECTURER | COUNSELLOR | HR
+ * role: ADMIN | LECTURER | COUNSELLOR
  *
  * Existing emails are skipped (never changed). The output CSV holds the one-time passwords:
  * keep it off the repo, send each person theirs privately, then delete it.
@@ -28,7 +28,7 @@ if (!slug || !input || (!out && !dry)) {
 const Row = z.object({
   name: z.string().trim().min(2).max(80),
   email: z.email().trim().toLowerCase(),
-  role: z.enum(["ADMIN", "LECTURER", "COUNSELLOR", "HR"]),
+  role: z.enum(["ADMIN", "LECTURER", "COUNSELLOR"]),
 });
 const rows = z.array(Row).parse(JSON.parse(readFileSync(input, "utf8")));
 const dupes = rows.map((r) => r.email).filter((e, i, a) => a.indexOf(e) !== i);
