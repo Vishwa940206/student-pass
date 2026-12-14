@@ -22,6 +22,7 @@ The café gives a discount (25% by default). Universities set up as **sponsors**
 
 | | Café admin | Till staff | University admin | Student | Student Pass admin |
 |---|---|---|---|---|---|
+| Add outlets, till staff and more admins | ✅ | | | | ✅ |
 | Upload coupons, set prices | ✅ | | | | ✅ |
 | Scan and redeem (`/barista`) | ✅ | ✅ | | | |
 | Dashboards and reports | all universities | | own university | | all |
@@ -29,19 +30,22 @@ The café gives a discount (25% by default). Universities set up as **sponsors**
 | Confirm a payment was received | ✅ | | | | ✅ |
 | Dispute an open day | ✅ | | ✅ | | ✅ |
 
-Café logins are merchant staff of the partner merchant; a Student Pass admin switches each one
-between **café admin** and **till staff** in `/admin` → Coffee programme.
+Barista has one main account (the partner merchant). A Student Pass admin creates it, with its first admin
+login, in `/admin` → **Barista coffee programme**. From then on Barista's own admins run it at `/barista`
+(its own sign-in page): **Outlets & team** adds outlets (each can be paused), till-staff logins and more
+admins. Removing a login signs it out at once; the last admin can't be removed or demoted. Barista logins
+always land on `/barista`, never the student side.
 
 ## Setting it up in production
 
 1. Vercel → Settings → Environment Variables: `SETTINGS_ENCRYPTION_KEY` = output of `openssl rand -base64 32`
    (never change it afterwards). Redeploy.
-2. `/admin` → **Merchants and offers** → New merchant: the café, its outlets and a staff login.
-3. `/admin` → **Coffee programme**: choose the café, tick the universities that pay (e.g. Inspire College), save,
-   and make the café's login a **café admin**.
-4. Café admin signs in → `/barista` → **Prices**: add "Standard coffee", LKR 1,000.
+2. `/admin` → **Barista coffee programme** → **Create Barista account**: business name and the first admin's
+   name and email. Send the one-time password privately. Tick the universities that pay (e.g. Inspire College), save.
+3. The Barista admin signs in at `/barista` → **Outlets & team**: add outlets and till-staff logins.
+4. **Prices**: add "Standard coffee", LKR 1,000.
 5. **Coupons**: upload the XML, check the preview, import.
-6. Students open **Coffee Redeem** (`/coffee`, also on My Pass and in the menu). Till staff use `/barista` (also linked from `/pos`).
+6. Students open **Coffee Redeem** (`/coffee`, also on My Pass and in the menu). Till staff sign in at `/barista`.
 
 ## XML format
 
@@ -68,6 +72,11 @@ unknown universities/categories and already-expired codes are skipped and listed
 | Method & path | Who | What |
 |---|---|---|
 | `GET /coffee` | student | page state: allowance, price split, history |
+| `POST /admin/coffee/partner` | Student Pass admin | create Barista's main account + first admin, or add another admin (one-time password returned once) |
+| `GET /coffee/team` | Barista admin | outlets and logins |
+| `POST /coffee/team/outlets`, `PATCH /coffee/team/outlets/:id` | Barista admin | add an outlet; rename, or pause/reopen it for redemptions |
+| `POST /coffee/team/staff` | Barista admin | create a till-staff or admin login |
+| `PATCH /coffee/team/staff/:userId`, `DELETE …` | Barista admin | change access; remove (signs them out) |
 | `POST /coffee/qr` | student | assigns a coupon if needed, returns `{ token, expiresAt, ttlSeconds }` |
 | `GET /coffee/till` | café | role and outlets |
 | `POST /coffee/till/scan` `{ token, locationId }` | café | checks a QR, returns the student's first name and price split |
@@ -94,4 +103,5 @@ University admins are always limited to their own university, whatever `institut
 
 `pnpm test` (maths, weeks, XML) and `scripts/smoke-coffee.sh` (75 end-to-end checks: uploads, QR refresh,
 expired and reused tokens, two tills racing for one coupon, idempotent retries, weekly limit, price changes,
-settlement, payments, disputes, adjustments, exports, permissions).
+settlement, payments, disputes, adjustments, exports, permissions) and `scripts/smoke-barista.sh` (46 checks:
+main account, outlets, pausing, team logins, roles, last-admin and self-removal guards, sign-out on removal).

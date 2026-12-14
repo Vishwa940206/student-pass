@@ -36,6 +36,7 @@ export interface Me {
     cardSkin?: string;
   };
   staff: null | { staffRole: "ADMIN" | "LECTURER"; institution: { id: string; name: string; shortName: string } };
+  cafe?: null | { name: string; role: "ADMIN" | "STAFF" };
 }
 
 /** Returns the signed-in user, or null. */

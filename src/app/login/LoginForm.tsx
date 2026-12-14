@@ -17,13 +17,13 @@ export function LoginForm() {
     setBusy(true);
     setError(null);
     try {
-      const { user } = await api<{ user: { name: string; role: keyof typeof HOME_FOR_ROLE } }>("/auth/login", {
+      const { user, home } = await api<{ user: { name: string; role: keyof typeof HOME_FOR_ROLE }; home?: string | null }>("/auth/login", {
         method: "POST",
         json: { email: f.get("email"), password: f.get("password") },
       });
       authChanged();
       toast(`Welcome back, ${user.name.split(" ")[0]}`);
-      router.push(HOME_FOR_ROLE[user.role]);
+      router.push(home ?? HOME_FOR_ROLE[user.role]);
     } catch (err) {
       setError((err as Error).message);
       setBusy(false);

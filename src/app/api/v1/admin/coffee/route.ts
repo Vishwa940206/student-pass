@@ -26,7 +26,10 @@ export const GET = handler(async () => {
 /** Choose the café and which universities pay the remainder for their students. */
 export const PUT = handler(async (req) => {
   const user = await requireUser("ADMIN");
-  const i = await body(req, z.object({ partnerId: z.string().min(1), sponsorIds: z.array(z.string()).max(500) }));
+  const raw = await body(req, z.object({ partnerId: z.string().min(1).optional(), sponsorIds: z.array(z.string()).max(500) }));
+  const partnerId = raw.partnerId ?? (await db.merchant.findFirst({ where: { coffeePartner: true }, select: { id: true } }))?.id;
+  if (!partnerId) throw new ApiError(400, "NO_PARTNER", "Create the café account first");
+  const i = { ...raw, partnerId };
   if (!(await db.merchant.findUnique({ where: { id: i.partnerId }, select: { id: true } }))) throw new ApiError(400, "UNKNOWN_MERCHANT", "Choose a merchant");
   const current = await db.merchant.findFirst({ where: { coffeePartner: true }, select: { id: true } });
   if (current && current.id !== i.partnerId && (await db.coupon.count({ where: { merchantId: current.id } })) > 0) {

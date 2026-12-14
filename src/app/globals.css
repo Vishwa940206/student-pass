@@ -218,3 +218,14 @@ main:has(> .coming-soon) { padding: 0 !important; }
 .cf-bars { display: flex; align-items: flex-end; gap: 3px; height: 120px; padding-top: 8px; }
 .cf-bars span { flex: 1; min-width: 2px; max-width: 28px; background: var(--text); border-radius: 3px 3px 0 0; opacity: .85; }
 @media (max-width: 860px) { .coffee-grid { grid-template-columns: 1fr; } .coffee-qr-card { padding: 18px; } }
+
+/* Barista portal sign-in */
+.cafe-auth { display: grid; grid-template-columns: 1.1fr 1fr; gap: 32px; align-items: center; max-width: 980px; margin: 0 auto; }
+.cafe-auth-brand { display: flex; flex-direction: column; gap: 14px; }
+.cafe-auth-list { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 6px; color: var(--ink-2, inherit); }
+.cafe-auth form { display: flex; flex-direction: column; gap: 14px; }
+@media (max-width: 760px) { .cafe-auth { grid-template-columns: 1fr; gap: 20px; } }
+.cf-form { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); align-items: end; }
+.cf-form > * { min-width: 0; }
+.cf-form .input, .cf-form .select { width: 100%; min-width: 0; }
+.cf-form > .field[style*="1 / -1"], .cf-form > div[style*="1 / -1"] { grid-column: 1 / -1; }

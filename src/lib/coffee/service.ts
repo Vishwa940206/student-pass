@@ -179,7 +179,7 @@ async function check(tx: Tx | typeof db, merchantId: string, staffId: string, ra
 }
 
 async function location(merchantId: string, locationId: string) {
-  const l = await db.merchantLocation.findFirst({ where: { id: locationId, merchantId }, select: { id: true, name: true } });
+  const l = await db.merchantLocation.findFirst({ where: { id: locationId, merchantId, inProgramme: true }, select: { id: true, name: true } });
   if (!l) throw new ApiError(400, "BAD_LOCATION", "Choose your outlet");
   return l;
 }

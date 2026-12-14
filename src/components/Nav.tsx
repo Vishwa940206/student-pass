@@ -68,7 +68,7 @@ export function Nav() {
 
   const role = me?.user.role;
   const portal: [string, string] | null =
-    role === "MERCHANT_STAFF" ? ["/pos", "POS"] : role === "INSTITUTION_STAFF" ? ["/institution", "Portal"] : role === "ADMIN" ? ["/admin", "Admin"] : null;
+    role === "MERCHANT_STAFF" ? (me?.cafe ? ["/barista", me.cafe.name] : ["/pos", "POS"]) : role === "INSTITUTION_STAFF" ? ["/institution", "Portal"] : role === "ADMIN" ? ["/admin", "Admin"] : null;
   // Centre tab: the main action for this role.
   const centre: [string, string] = portal ?? ["/pass", "My Pass"];
   const cur = (href: string) => (path === href ? "page" : undefined);
