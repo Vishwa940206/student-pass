@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { handler, json } from "@/lib/api";
 import { requireStaff } from "@/lib/campus/access";
 import { brandingOf } from "@/lib/os/branding";
+import { describeShift } from "@/lib/shifts";
 
 /** Institution portal data for the signed-in staff member's institution. */
 export const GET = handler(async () => {
@@ -9,7 +10,7 @@ export const GET = handler(async () => {
   const where = { institutionId };
 
   const inst = await db.institution.findUniqueOrThrow({ where: { id: institutionId }, select: { modules: true } });
-  const [branding, students, announcements, events, clubs, courses, staff] = await Promise.all([
+  const [branding, students, announcements, events, clubs, courses, staff, myShift] = await Promise.all([
     brandingOf(institutionId),
     db.studentProfile.groupBy({ by: ["verificationStatus"], where, _count: true }),
     db.announcement.findMany({
@@ -33,11 +34,12 @@ export const GET = handler(async () => {
       where, orderBy: { createdAt: "asc" },
       select: { staffRole: true, createdAt: true, user: { select: { id: true, name: true, email: true } } },
     }),
+    db.staffShift.findUnique({ where: { userId: user.id }, select: { startTime: true, endTime: true, days: true, note: true } }),
   ]);
 
   const count = (s: string) => students.find((x) => x.verificationStatus === s)?._count ?? 0;
   return json({
-    me: { id: user.id, name: user.name, staffRole },
+    me: { id: user.id, name: user.name, staffRole, shift: myShift ? describeShift(myShift) : null },
     institution: { id: branding.id, name: branding.displayName, shortName: branding.shortName, slug: branding.slug },
     branding,
     modules: inst.modules,
