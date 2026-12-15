@@ -229,3 +229,33 @@ main:has(> .coming-soon) { padding: 0 !important; }
 .cf-form > * { min-width: 0; }
 .cf-form .input, .cf-form .select { width: 100%; min-width: 0; }
 .cf-form > .field[style*="1 / -1"], .cf-form > div[style*="1 / -1"] { grid-column: 1 / -1; }
+
+/* Barista portal: partner brand (barista.lk) — orange #F15931, maroon #680007, cream #FAF4F2, Poppins */
+.brand-barista { --bb-orange: #F15931; --bb-maroon: #680007; --bb-deep: #4D0005; --bb-cream: #FAF4F2; --bb-ink: #1A1A1A;
+  --font-display: var(--font-barista), sans-serif; --font-ui: var(--font-barista), sans-serif; font-family: var(--font-barista), sans-serif; }
+.brand-barista .h-sec, .brand-barista .h-card, .brand-barista .bb-title { font-family: var(--font-barista), sans-serif; letter-spacing: -0.01em; }
+.brand-barista .btn-primary { background: var(--bb-orange); color: #fff; }
+.brand-barista .btn-primary:hover { background: #E04C25; box-shadow: 0 0 0 6px color-mix(in oklab, var(--bb-orange) 22%, transparent), 0 12px 32px color-mix(in oklab, var(--bb-orange) 30%, transparent); }
+/* Tabs set the active colour inline, so the partner colour needs !important */
+.brand-barista .seg button[aria-selected="true"] { background: var(--bb-maroon) !important; color: #fff !important; }
+.brand-barista .eyebrow { color: var(--bb-maroon); }
+.brand-barista .card { border-color: color-mix(in oklab, var(--bb-orange) 14%, var(--line)); }
+.brand-barista .input:focus, .brand-barista .select:focus { outline: 2px solid color-mix(in oklab, var(--bb-orange) 55%, transparent); outline-offset: 1px; }
+.bb-mark { display: inline-flex; align-items: center; gap: 12px; }
+.bb-mark img { display: block; height: auto; }
+.bb-x { font-size: 20px; color: var(--text-3, #999); font-weight: 300; }
+.bb-sp { font-weight: 600; font-size: 15px; letter-spacing: .01em; color: var(--text-2); }
+.bb-hero { background: var(--bb-cream); border-radius: 28px; padding: 30px 34px; margin-bottom: 22px; position: relative; overflow: hidden; border: 1px solid color-mix(in oklab, var(--bb-orange) 14%, transparent); }
+.bb-hero::after { content: ""; position: absolute; right: -60px; top: -60px; width: 240px; height: 240px; border-radius: 50%; background: radial-gradient(circle, color-mix(in oklab, var(--bb-orange) 22%, transparent), transparent 70%); }
+.bb-hero::before { content: ""; position: absolute; left: 0; bottom: 0; height: 5px; width: 100%; background: linear-gradient(90deg, var(--bb-orange), var(--bb-maroon)); }
+.bb-hero-l { display: flex; flex-direction: column; gap: 12px; position: relative; z-index: 1; }
+.bb-title { margin: 6px 0 0; font-size: clamp(28px, 3.6vw, 44px); font-weight: 700; color: var(--bb-deep); line-height: 1.05; }
+.bb-sub { margin: 0; color: #5a4a46; font-size: 16px; max-width: 640px; }
+.brand-barista .cafe-auth-brand .h-sec { color: var(--bb-deep); }
+.brand-barista .cafe-auth-list li::marker { color: var(--bb-orange); }
+[data-theme="dark"] .brand-barista .bb-hero { background: color-mix(in oklab, var(--bb-maroon) 38%, #141010); border-color: color-mix(in oklab, var(--bb-orange) 25%, transparent); }
+[data-theme="dark"] .brand-barista .bb-title, [data-theme="dark"] .brand-barista .cafe-auth-brand .h-sec { color: #FFE9E2; }
+[data-theme="dark"] .brand-barista .bb-sub { color: #E7CFC8; }
+[data-theme="dark"] .brand-barista .seg button[aria-selected="true"] { background: var(--bb-orange) !important; }
+[data-theme="dark"] .brand-barista .eyebrow { color: #FF9A7E; }
+@media (max-width: 640px) { .bb-hero { padding: 22px 20px; border-radius: 22px; } .bb-mark img { width: 76px; } .bb-sp { font-size: 13px; } }

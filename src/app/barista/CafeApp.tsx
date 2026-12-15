@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api, ApiFailure, authChanged } from "@/lib/client";
 import { CafeSignIn } from "./CafeSignIn";
 import { TeamPanel } from "./TeamPanel";
+import { BaristaMark } from "./BaristaMark";
 import { Tabs } from "@/components/Tabs";
 import { ActivityPanel, OverviewPanel, RedemptionsPanel, SettlementPanel, type Meta } from "./Finance";
 import { CouponsPanel, PricesPanel, TillPanel } from "./CafePanels";
@@ -57,9 +58,12 @@ export function CafeApp() {
 
   return (
     <>
-      <div className="sec-head">
-        <div className="l"><span className="eyebrow">Coffee programme{meta?.viewer === "platform" ? " · Student Pass admin" : ""}</span><h1 className="h-sec page-title" style={{ margin: 0 }}>{name}.</h1></div>
-        <p className="r">{till?.role === "partner-staff" ? "Scan a student’s Coffee Redeem QR, check it, then confirm." : "Coupons, redemptions and what each university owes."}</p>
+      <div className="bb-hero">
+        <div className="bb-hero-l">
+          <BaristaMark />
+          <h1 className="bb-title">{till?.role === "partner-staff" ? "Redeem student coffees" : "Coffee programme"}</h1>
+          <p className="bb-sub">{till?.role === "partner-staff" ? "Scan a student’s Coffee Redeem QR, check it, then confirm." : `Outlets, coupons, redemptions and what each university owes ${name}.`}{meta?.viewer === "platform" ? " · Viewing as Student Pass admin" : ""}</p>
+        </div>
       </div>
       {tabs.length > 1 && <Tabs tabs={tabs} value={current} onChange={setTab} label="Coffee programme sections" />}
       <div style={{ marginTop: 16 }}>

@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { api, authChanged } from "@/lib/client";
+import { BaristaMark } from "./BaristaMark";
 
 /** Barista's own sign-in, separate from the student login. */
 export function CafeSignIn({ onIn }: { onIn: () => void }) {
@@ -20,8 +21,8 @@ export function CafeSignIn({ onIn }: { onIn: () => void }) {
   return (
     <div className="cafe-auth">
       <div className="cafe-auth-brand">
-        <span className="eyebrow">Barista × Student Pass</span>
-        <h1 className="h-sec" style={{ margin: 0 }}>Barista portal.</h1>
+        <BaristaMark size={56} />
+        <h1 className="h-sec" style={{ margin: 0 }}>Barista portal</h1>
         <p className="muted" style={{ margin: 0 }}>Redeem student coffees, manage outlets and staff, upload coupons and follow what each university owes.</p>
         <ul className="cafe-auth-list small">
           <li>Scan the student’s Coffee Redeem QR at the till</li>
