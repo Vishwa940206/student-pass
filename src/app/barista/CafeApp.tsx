@@ -67,6 +67,7 @@ export function CafeApp() {
       </div>
       {tabs.length > 1 && <Tabs tabs={tabs} value={current} onChange={setTab} label="Coffee programme sections" />}
       <div style={{ marginTop: 16 }}>
+        {current === "till" && till && <a className="bb-app-link" href="/barista/till"><b>Barista Till app</b><span>Open on the outlet phone and add it to the home screen: pick the outlet, scan, serve.</span><em>Open →</em></a>}
         {current === "till" && till && (till.locations.length ? <TillPanel locations={till.locations} /> : <p className="card panel muted">No outlets are redeeming yet. {admin ? "Add one under Outlets & team." : "Ask your Barista admin to add your outlet."}</p>)}
         {current === "team" && <TeamPanel />}
         {current === "overview" && meta && <OverviewPanel f={f} meta={meta} />}

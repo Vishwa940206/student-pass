@@ -1,0 +1,30 @@
+{
+  "name": "Barista Till \u00b7 Student Pass",
+  "short_name": "Barista Till",
+  "description": "Scan Student Pass coffee QR codes at Barista outlets.",
+  "id": "/barista/till",
+  "start_url": "/barista/till",
+  "scope": "/barista/till",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#140808",
+  "theme_color": "#140808",
+  "icons": [
+    {
+      "src": "/partners/barista/icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/partners/barista/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/partners/barista/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

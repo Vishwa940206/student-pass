@@ -21,7 +21,7 @@ export const POST = handler(async (req) => {
   if (!user || !ok) throw new ApiError(401, "INVALID_CREDENTIALS", "Email or password is incorrect");
   await createSession(user.id);
   const cafe = user.role === "MERCHANT_STAFF"
-    ? await db.merchantStaff.findUnique({ where: { userId: user.id }, select: { merchant: { select: { coffeePartner: true } } } })
+    ? await db.merchantStaff.findUnique({ where: { userId: user.id }, select: { merchantRole: true, merchant: { select: { coffeePartner: true } } } })
     : null;
-  return json({ user: { id: user.id, name: user.name, email: user.email, role: user.role }, home: cafe?.merchant.coffeePartner ? "/barista" : null });
+  return json({ user: { id: user.id, name: user.name, email: user.email, role: user.role }, home: cafe?.merchant.coffeePartner ? (cafe.merchantRole === "ADMIN" ? "/barista" : "/barista/till") : null });
 });

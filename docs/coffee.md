@@ -45,7 +45,11 @@ always land on `/barista`, never the student side.
 3. The Barista admin signs in at `/barista` → **Outlets & team**: add outlets and till-staff logins.
 4. **Prices**: add "Standard coffee", LKR 1,000.
 5. **Coupons**: upload the XML, check the preview, import.
-6. Students open **Coffee Redeem** (`/coffee`, also on My Pass and in the menu). Till staff sign in at `/barista`.
+6. Students open **Coffee Redeem** (`/coffee`, also on My Pass and in the menu).
+7. Outlet phones open the **Barista Till** app at `/barista/till` and add it to the home screen
+   (iPhone: Share → Add to Home Screen; Android: ⋮ → Install app). Staff sign in once, pick their outlet
+   (remembered on that phone), then scan → check → **Confirm & serve**. Camera scanning works on iPhone too
+   (jsQR fallback where the browser has no BarcodeDetector). Till staff logins land there automatically.
 
 ## XML format
 
