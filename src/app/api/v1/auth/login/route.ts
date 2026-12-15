@@ -19,9 +19,11 @@ export const POST = handler(async (req) => {
   const user = await db.user.findUnique({ where: { email } });
   const ok = await verifyPassword(password, user?.passwordHash ?? DUMMY_HASH);
   if (!user || !ok) throw new ApiError(401, "INVALID_CREDENTIALS", "Email or password is incorrect");
-  await createSession(user.id);
+  const token = await createSession(user.id);
+  // Native apps (no cookie jar they control) ask for the token in the body.
+  const app = req.headers.get("x-client") === "barista-till-app";
   const cafe = user.role === "MERCHANT_STAFF"
     ? await db.merchantStaff.findUnique({ where: { userId: user.id }, select: { merchantRole: true, merchant: { select: { coffeePartner: true } } } })
     : null;
-  return json({ user: { id: user.id, name: user.name, email: user.email, role: user.role }, home: cafe?.merchant.coffeePartner ? (cafe.merchantRole === "ADMIN" ? "/barista" : "/barista/till") : null });
+  return json({ ...(app && { token }), user: { id: user.id, name: user.name, email: user.email, role: user.role }, home: cafe?.merchant.coffeePartner ? (cafe.merchantRole === "ADMIN" ? "/barista" : "/barista/till") : null });
 });

@@ -1,0 +1,45 @@
+{
+  "expo": {
+    "name": "Barista Till",
+    "slug": "barista-till",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#140808",
+    "ios": {
+      "bundleIdentifier": "lk.studentpass.baristatill",
+      "supportsTablet": false,
+      "config": { "usesNonExemptEncryption": false }
+    },
+    "android": {
+      "package": "lk.studentpass.baristatill",
+      "adaptiveIcon": {
+        "backgroundColor": "#F15931",
+        "foregroundImage": "./assets/android-icon-foreground.png"
+      },
+      "permissions": ["android.permission.CAMERA", "android.permission.VIBRATE"],
+      "blockedPermissions": ["android.permission.RECORD_AUDIO"],
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      ["expo-camera", {
+        "cameraPermission": "Barista Till uses the camera to scan students’ Coffee Redeem QR codes.",
+        "recordAudioAndroid": false,
+        "barcodeScannerEnabled": true
+      }],
+      ["expo-secure-store", { "configureAndroidBackup": true }],
+      ["expo-splash-screen", {
+        "image": "./assets/splash-icon.png",
+        "imageWidth": 160,
+        "resizeMode": "contain",
+        "backgroundColor": "#140808"
+      }],
+      "expo-font"
+    ],
+    "extra": {
+      "apiUrl": "https://student-pass-vert.vercel.app/api/v1"
+    },
+    "web": { "favicon": "./assets/favicon.png" }
+  }
+}
