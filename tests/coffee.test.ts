@@ -89,3 +89,18 @@ describe("parseCouponXml", () => {
     expect(parseCouponXml("<coupons/>").error).toMatch(/No coupons/);
   });
 });
+
+describe("next coffee date at month end", () => {
+  // Wed 30 Dec 2026, 10:00 Colombo: next month starts Fri 1 Jan, next week Mon 4 Jan.
+  const now = new Date("2026-12-30T04:30:00Z");
+  it("month used up but not this week: next one on the 1st", () => {
+    const e = eligibility({ week: 0, month: 4, year: 20 }, now);
+    expect(e.ok).toBe(false);
+    if (!e.ok) expect(e.nextAt.toISOString()).toBe("2026-12-31T18:30:00.000Z");
+  });
+  it("month and this week used up: wait for Monday", () => {
+    const e = eligibility({ week: 1, month: 4, year: 20 }, now);
+    expect(e.ok).toBe(false);
+    if (!e.ok) expect(e.nextAt.toISOString()).toBe("2027-01-03T18:30:00.000Z");
+  });
+});

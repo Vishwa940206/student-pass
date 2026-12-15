@@ -58,7 +58,7 @@ export function eligibility(used: { week: number; month: number; year: number },
   const fmt = (d: Date) => new Date(d.getTime() + OFFSET).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
   if (used.year >= LIMITS.year) return { ok: false, reason: "YEAR", nextAt: p.nextYear, message: `You’ve had all ${LIMITS.year} coffees for this year. Next one from ${fmt(p.nextYear)}` };
   if (used.month >= LIMITS.month) {
-    const next = p.nextMonth > p.nextWeek ? p.nextMonth : p.nextWeek;
+    const next = used.week >= LIMITS.week && p.nextWeek > p.nextMonth ? p.nextWeek : p.nextMonth;
     return { ok: false, reason: "MONTH", nextAt: next, message: `You’ve had all ${LIMITS.month} coffees for this month. Next one from ${fmt(next)}` };
   }
   if (used.week >= LIMITS.week) return { ok: false, reason: "WEEK", nextAt: p.nextWeek, message: `You’ve had this week’s coffee. Next one from ${fmt(p.nextWeek)}` };

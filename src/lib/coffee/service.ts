@@ -80,6 +80,7 @@ export async function coffeeState(user: CurrentUser) {
     limits: { week: 1, month: 4, year: 48 },
     eligible: elig.ok,
     blockedMessage: elig.ok ? null : elig.message,
+    nextAt: elig.ok ? null : elig.nextAt.toISOString(),
     hasCoupon: !!coupon || pool > 0,
     coffee: product && split ? { name: product.name, priceCents: split.priceCents, discountCents: split.discountCents, youPayCents: sponsored ? 0 : split.payableCents } : null,
     history: history.map((h) => ({

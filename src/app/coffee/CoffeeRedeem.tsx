@@ -11,7 +11,7 @@ interface State {
   partner: string; institution: string; sponsored: boolean;
   brand?: { short: string; color: string | null; logoUrl: string | null };
   used: { week: number; month: number; year: number }; limits: { week: number; month: number; year: number };
-  eligible: boolean; blockedMessage: string | null; hasCoupon: boolean;
+  eligible: boolean; blockedMessage: string | null; nextAt?: string | null; hasCoupon: boolean;
   coffee: { name: string; priceCents: number; discountCents: number; youPayCents: number } | null;
   history: { ref: string; at: string; outlet: string; coffee: string; priceCents: number; youPaidCents: number }[];
 }
@@ -45,6 +45,7 @@ export function CoffeeRedeem() {
       <div className="coffee-grid">
         <div className="card coffee-qr-card">
           {success ? <Success r={success} onDone={() => { setSuccess(null); load(); }} />
+            : !s.eligible && s.nextAt ? <NextCoffee nextAt={s.nextAt} since={s.history[0]?.at ?? null} message={s.blockedMessage ?? ""} onReady={load} />
             : !s.eligible ? <Waiting message={s.blockedMessage ?? ""} />
             : !s.hasCoupon ? <Waiting message="No coffee coupons are available for your university right now. Please check back soon." />
             : <LiveCoupon state={s} onRedeemed={(r) => { setSuccess(r); }} reload={load} />}
@@ -129,6 +130,51 @@ function Hero({ s }: { s: State }) {
         {free && <span className="cf-badge">Free coffee</span>}
         <CoffeeArt color={s.brand?.color ?? "#680007"} label={label} />
       </div>
+    </div>
+  );
+}
+
+/** Live countdown to the next coffee, with a cup that fills as the wait goes by. */
+function NextCoffee({ nextAt, since, message, onReady }: { nextAt: string; since: string | null; message: string; onReady: () => void }) {
+  const end = Date.parse(nextAt);
+  const start = since ? Date.parse(since) : end - 7 * 864e5;
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    const tick = () => setNow(Date.now());
+    tick();
+    const i = setInterval(tick, 1000);
+    return () => clearInterval(i);
+  }, []);
+  const left = now === null ? end - start : Math.max(0, end - now);
+  useEffect(() => { if (now !== null && left === 0) onReady(); }, [now, left, onReady]);
+  const pct = Math.min(1, Math.max(0, 1 - left / Math.max(1, end - start)));
+  const d = Math.floor(left / 864e5), h = Math.floor((left % 864e5) / 36e5), m = Math.floor((left % 36e5) / 6e4), sec = Math.floor((left % 6e4) / 1e3);
+  const unlock = new Date(end).toLocaleString("en-GB", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Colombo" }).replace(" at ", ", ");
+  const fill = 236 - 172 * pct; // cup inside runs from y=64 (full) to y=236 (empty)
+  return (
+    <div className="nc">
+      <span className="cf-ready"><span className="status-dot" />Next coffee brewing</span>
+      <svg className="nc-cup" viewBox="0 0 200 250" aria-hidden="true">
+        <defs><clipPath id="nc-clip"><path d="M42 64 L158 64 L146 226 Q145 236 135 236 L65 236 Q55 236 54 226 Z" /></clipPath></defs>
+        <path d="M42 64 L158 64 L146 226 Q145 236 135 236 L65 236 Q55 236 54 226 Z" className="nc-glass" />
+        <g clipPath="url(#nc-clip)">
+          <rect x="30" y={fill} width="140" height="260" className="nc-coffee" />
+          <path className="nc-wave" d={`M30 ${fill} q17.5 -8 35 0 t35 0 t35 0 t35 0 t35 0 v12 h-175 z`} />
+        </g>
+        <rect x="34" y="50" width="132" height="16" rx="6" className="nc-lid" />
+        <path d="M48 50 Q52 34 70 32 L130 32 Q148 34 152 50 Z" className="nc-lid" />
+        <g className="nc-steam" opacity={pct > .02 ? 1 : 0}>
+          <path d="M80 26 q-8 -10 0 -20 t0 -20" /><path d="M100 26 q-8 -10 0 -20 t0 -20" /><path d="M120 26 q-8 -10 0 -20 t0 -20" />
+        </g>
+        <text x="100" y="160" textAnchor="middle" className="nc-pct">{Math.round(pct * 100)}%</text>
+      </svg>
+      <div className="nc-clock" role="timer" aria-live="off" aria-label={`Next coffee in ${d} days ${h} hours ${m} minutes`}>
+        {([[d, "days"], [h, "hours"], [m, "min"], [sec, "sec"]] as [number, string][]).map(([v, l]) => (
+          <div key={l}><b key={`${l}${v}`}>{String(v).padStart(2, "0")}</b><span>{l}</span></div>
+        ))}
+      </div>
+      <p className="nc-when">Unlocks <b>{unlock}</b></p>
+      <p className="tiny muted" style={{ margin: 0, textAlign: "center" }}>{message}</p>
     </div>
   );
 }
