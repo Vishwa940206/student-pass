@@ -1,12 +1,15 @@
 "use client";
+/* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { api, ApiFailure, formatLkr } from "@/lib/client";
+import { CoffeeArt, YearCups } from "./CoffeeArt";
 
 interface State {
   available: boolean; message?: string;
   partner: string; institution: string; sponsored: boolean;
+  brand?: { short: string; color: string | null; logoUrl: string | null };
   used: { week: number; month: number; year: number }; limits: { week: number; month: number; year: number };
   eligible: boolean; blockedMessage: string | null; hasCoupon: boolean;
   coffee: { name: string; priceCents: number; discountCents: number; youPayCents: number } | null;
@@ -37,15 +40,7 @@ export function CoffeeRedeem() {
 
   return (
     <div className="coffee">
-      <div className="coffee-head">
-        <span className="eyebrow">{s.partner} × {s.institution}</span>
-        <h1 className="h-sec page-title" style={{ margin: 0 }}>Coffee Redeem.</h1>
-        <p className="muted" style={{ margin: 0 }}>
-          {s.sponsored
-            ? <>One free coffee a week, on {s.institution}.</>
-            : <>One coffee a week at {s.coffee ? `${Math.round((s.coffee.discountCents / s.coffee.priceCents) * 100)}%` : "25%"} off.</>}
-        </p>
-      </div>
+      <Hero s={s} />
 
       <div className="coffee-grid">
         <div className="card coffee-qr-card">
@@ -69,11 +64,13 @@ export function CoffeeRedeem() {
           )}
           <div className="card panel">
             <h2 className="h-card">Your allowance</h2>
-            <div className="kpis" style={{ marginBottom: 0 }}>
-              <div className="stat"><span className="tiny">This week</span><b>{s.used.week}/{s.limits.week}</b></div>
-              <div className="stat"><span className="tiny">This month</span><b>{s.used.month}/{s.limits.month}</b></div>
-              <div className="stat"><span className="tiny">This year</span><b>{s.used.year}/{s.limits.year}</b></div>
+            <div className="cf-allow">
+              <div><b>{s.used.week}<small>/{s.limits.week}</small></b><span>this week</span></div>
+              <div><b>{s.used.month}<small>/{s.limits.month}</small></b><span>this month</span></div>
+              <div><b>{s.used.year}<small>/{s.limits.year}</small></b><span>this year</span></div>
             </div>
+            <div className="cups-head"><span>Your year in coffee</span><span className="muted">{s.limits.year - s.used.year} left</span></div>
+            <YearCups used={s.used.year} total={s.limits.year} />
           </div>
           <div className="card panel">
             <h2 className="h-card">History</h2>
@@ -90,10 +87,56 @@ export function CoffeeRedeem() {
   );
 }
 
+function MiniCup() {
+  return <svg viewBox="0 0 24 28" width="44" height="52"><rect x="3" y="4" width="18" height="4" rx="1.5" fill="#F15931" /><path d="M5 8 L19 8 L17.2 25 Q17 26.5 15.6 26.5 L8.4 26.5 Q7 26.5 6.8 25 Z" fill="#680007" /><rect x="5.6" y="13" width="12.8" height="5" fill="#FAF4F2" /></svg>;
+}
+
+/** University logo, or its name if there is no logo (or it fails to load). */
+function UniMark({ url, label }: { url: string | null; label: string }) {
+  const [broken, setBroken] = useState(false);
+  if (!url || broken) return <span className="cf-uni">{label}</span>;
+  return <img src={url} alt={label} height={34} style={{ width: "auto", maxWidth: 180 }} onError={() => setBroken(true)} />;
+}
+
+function Hero({ s }: { s: State }) {
+  const free = s.sponsored;
+  const pct = s.coffee ? Math.round((s.coffee.discountCents / s.coffee.priceCents) * 100) : 25;
+  const label = s.brand?.short ?? s.institution;
+  return (
+    <div className="cf-hero" style={{ ["--uni" as string]: s.brand?.color ?? "#680007" }}>
+      <div className="cf-hero-copy">
+        <div className="cf-logos">
+          <img src="/partners/barista/logo.png" alt={s.partner} width={96} height={50} />
+          <span className="cf-sep" aria-hidden="true" />
+          <UniMark url={s.brand?.logoUrl ?? null} label={label} />
+        </div>
+        <h1 className="cf-title">Study hard.<br /><span>{free ? "Coffee’s on us." : "Sip for less."}</span></h1>
+        <p className="cf-sub">
+          {free
+            ? <>Every verified {s.institution} student gets one free coffee a week at {s.partner}. Just show your QR at the counter.</>
+            : <>One coffee a week at {pct}% off at {s.partner}. Just show your QR at the counter.</>}
+        </p>
+        <div className="cf-strip">
+          <div className="cf-strip-l"><MiniCup /><span>Study hard.<br />Sip {free ? "free" : "smart"}.</span></div>
+          <div className="cf-strip-r">
+            <div><b>01</b><span>a week</span></div>
+            <div><b>04</b><span>a month</span></div>
+            <div><b>48</b><span>a year</span></div>
+          </div>
+        </div>
+      </div>
+      <div className="cf-hero-art">
+        {free && <span className="cf-badge">Free coffee</span>}
+        <CoffeeArt color={s.brand?.color ?? "#680007"} label={label} />
+      </div>
+    </div>
+  );
+}
+
 function Waiting({ message }: { message: string }) {
   return (
     <div className="coffee-wait">
-      <div className="coffee-cup" aria-hidden="true">☕</div>
+      <div className="coffee-cup" aria-hidden="true"><MiniCup /></div>
       <h2 className="h-card" style={{ margin: 0 }}>Not available right now</h2>
       <p className="muted" style={{ margin: 0 }}>{message}</p>
     </div>
@@ -166,7 +209,7 @@ function LiveCoupon({ state, onRedeemed, reload }: { state: State; onRedeemed: (
 
   return (
     <div className="coffee-live">
-      <span style={{ fontWeight: 700, display: "flex", alignItems: "center", gap: 8 }}><span className="status-dot" />Your free coffee is ready</span>
+      <span className="cf-ready"><span className="status-dot" />Your {state.coffee?.youPayCents === 0 ? "free " : ""}coffee is ready</span>
       <div className="qr-wrap coffee-qr">
         <svg className="ring" viewBox="0 0 250 250" aria-hidden="true">
           <circle cx="125" cy="125" r="120" stroke="rgba(127,127,140,.25)" />

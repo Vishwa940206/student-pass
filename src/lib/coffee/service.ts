@@ -18,7 +18,7 @@ export const hashToken = (t: string) => createHash("sha256").update(t).digest("b
 async function studentOf(user: CurrentUser) {
   const p = await db.studentProfile.findUnique({
     where: { userId: user.id },
-    select: { id: true, institutionId: true, verificationStatus: true, validUntil: true, passState: true, institution: { select: { name: true, shortName: true } } },
+    select: { id: true, institutionId: true, verificationStatus: true, validUntil: true, passState: true, institution: { select: { name: true, shortName: true, displayName: true, brandColor: true, logoUpdatedAt: true } } },
   });
   if (!p) throw new ApiError(404, "NO_PASS", "No student profile");
   if (p.verificationStatus !== "VERIFIED") throw new ApiError(403, "NOT_VERIFIED", "Coffee Redeem opens once your university verifies you");
@@ -70,6 +70,11 @@ export async function coffeeState(user: CurrentUser) {
     available: true as const,
     partner: partner.name,
     institution: s.institution.name,
+    brand: {
+      short: s.institution.displayName ?? s.institution.name,
+      color: s.institution.brandColor,
+      logoUrl: s.institution.logoUpdatedAt ? `/api/v1/institutions/${s.institutionId}/logo?v=${s.institution.logoUpdatedAt.getTime()}` : null,
+    },
     sponsored,
     used,
     limits: { week: 1, month: 4, year: 48 },
