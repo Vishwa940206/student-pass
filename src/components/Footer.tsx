@@ -30,7 +30,7 @@ export function Footer() {
           </div>
         </div>
         <div className="foot">
-          <span>© 2026 Student Pass · studentpass.lk</span>
+          <span>© 2026 Student Pass (Pvt) Ltd · <Link href="/privacy">Privacy</Link></span>
           {process.env.NODE_ENV !== "production" && <span>Development build</span>}
         </div>
       </div>

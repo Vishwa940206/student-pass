@@ -222,7 +222,7 @@ main:has(> .coming-soon) { padding: 0 !important; }
 /* Barista portal sign-in */
 .cafe-auth { display: grid; grid-template-columns: 1.1fr 1fr; gap: 32px; align-items: center; max-width: 980px; margin: 0 auto; }
 .cafe-auth-brand { display: flex; flex-direction: column; gap: 14px; }
-.cafe-auth-list { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 6px; color: var(--ink-2, inherit); }
+.cafe-auth-list { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 6px; color: var(--fg); }
 .cafe-auth form { display: flex; flex-direction: column; gap: 14px; }
 @media (max-width: 760px) { .cafe-auth { grid-template-columns: 1fr; gap: 20px; } }
 .cf-form { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); align-items: end; }
@@ -501,3 +501,11 @@ html.ta-lock, html.ta-lock body { overflow: hidden; height: 100%; overscroll-beh
 .bb-app-link { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; padding: 16px 20px; border-radius: 20px; text-decoration: none; color: #FAF4F2;
   background: radial-gradient(120% 140% at 0% 0%, #4a0d10, #1a0808); border: 1px solid rgba(241, 89, 49, .35); }
 .bb-app-link b { font-weight: 600; } .bb-app-link span { flex: 1; min-width: 200px; font-size: 14px; color: rgba(250, 244, 242, .7); } .bb-app-link em { font-style: normal; font-weight: 600; color: #F15931; }
+
+/* Legal pages */
+.legal { max-width: 760px; font-size: 16px; line-height: 1.7; color: var(--fg); }
+.legal h2 { font-size: 20px; margin: 34px 0 10px; color: var(--fg); font-family: var(--font-display); font-weight: 600; }
+.legal p, .legal ul { margin: 0 0 14px; }
+.legal ul { padding-left: 22px; }
+.legal li { margin: 6px 0; }
+.legal a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }

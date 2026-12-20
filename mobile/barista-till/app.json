@@ -10,7 +10,9 @@
     "ios": {
       "bundleIdentifier": "lk.studentpass.baristatill",
       "supportsTablet": false,
-      "config": { "usesNonExemptEncryption": false }
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "lk.studentpass.baristatill",
@@ -18,28 +20,50 @@
         "backgroundColor": "#F15931",
         "foregroundImage": "./assets/android-icon-foreground.png"
       },
-      "permissions": ["android.permission.CAMERA", "android.permission.VIBRATE"],
-      "blockedPermissions": ["android.permission.RECORD_AUDIO"],
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.VIBRATE"
+      ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO"
+      ],
       "predictiveBackGestureEnabled": false
     },
     "plugins": [
-      ["expo-camera", {
-        "cameraPermission": "Barista Till uses the camera to scan students’ Coffee Redeem QR codes.",
-        "recordAudioAndroid": false,
-        "barcodeScannerEnabled": true
-      }],
-      ["expo-secure-store", { "configureAndroidBackup": true }],
-      ["expo-splash-screen", {
-        "image": "./assets/splash-icon.png",
-        "imageWidth": 160,
-        "resizeMode": "contain",
-        "backgroundColor": "#140808"
-      }],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Barista Till uses the camera to scan students’ Coffee Redeem QR codes.",
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": true
+        }
+      ],
+      [
+        "expo-secure-store",
+        {
+          "configureAndroidBackup": true
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "resizeMode": "contain",
+          "backgroundColor": "#140808"
+        }
+      ],
       "expo-font"
     ],
     "extra": {
-      "apiUrl": "https://student-pass-vert.vercel.app/api/v1"
+      "apiUrl": "https://student-pass-vert.vercel.app/api/v1",
+      "eas": {
+        "projectId": "61b76a05-62ca-40a2-a965-8d781b139906"
+      }
     },
-    "web": { "favicon": "./assets/favicon.png" }
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "owner": "vishwa_lumora"
   }
 }
