@@ -88,6 +88,7 @@ interface Overview {
   byInstitution: { institutionId: string; name: string; redemptions: number; grossCents: number }[];
   byOutlet: { locationId: string; name: string; redemptions: number; grossCents: number }[];
   balance: { owedCents: number; paidCents: number; confirmedCents: number; outstandingCents: number };
+  balances: { institutionId: string; institution: string; owedCents: number; paidCents: number; outstandingCents: number }[];
 }
 
 export function OverviewPanel({ f, meta }: { f: Filters; meta: Meta }) {
@@ -99,6 +100,18 @@ export function OverviewPanel({ f, meta }: { f: Filters; meta: Meta }) {
       {error && <div className="form-error">{error}</div>}
       {!o ? <p className="muted">Loading…</p> : (
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          {!inst && (
+            <div className="card panel cf-owed">
+              <h3 className="h-card" style={{ margin: 0 }}>What universities pay {meta.partner}</h3>
+              <p className="tiny muted" style={{ margin: "4px 0 10px" }}>Students get their coffee free. For every coffee, {meta.partner} gives the discount and the university pays the rest of the price to {meta.partner}.</p>
+              {o.balances.length === 0 ? <p className="muted" style={{ margin: 0 }}>No coffees billed to a university yet.</p> : o.balances.map((b) => (
+                <div key={b.institutionId} className="list-row">
+                  <div><b>{b.institution} pays {meta.partner}</b><div className="meta">Owed {lkr(b.owedCents)} · paid {lkr(b.paidCents)} (all time)</div></div>
+                  <div style={{ textAlign: "right" }}><b style={{ fontSize: 18 }}>{lkr(b.outstandingCents)}</b><div className="tiny muted">still to pay</div></div>
+                </div>
+              ))}
+            </div>
+          )}
           <div className="kpis">
             <div className="stat"><span className="tiny">Coffees redeemed</span><b>{o.range.redemptions}</b></div>
             <div className="stat"><span className="tiny">Coffee value</span><b>{lkr(o.range.grossCents)}</b></div>

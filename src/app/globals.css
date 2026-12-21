@@ -509,3 +509,7 @@ html.ta-lock, html.ta-lock body { overflow: hidden; height: 100%; overscroll-beh
 .legal ul { padding-left: 22px; }
 .legal li { margin: 6px 0; }
 .legal a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Barista logins: portal only — hide the Student Pass footer and app bar. */
+html[data-cafe] footer, html[data-cafe] .appbar { display: none !important; }
+html[data-cafe] main { padding-bottom: 0; }

@@ -73,6 +73,36 @@ export function Nav() {
   const centre: [string, string] = portal ?? ["/pass", "My Pass"];
   const cur = (href: string) => (path === href ? "page" : undefined);
 
+  // Barista logins only ever see their own portal: no student menus, tab bar or footer.
+  const cafe = me?.cafe ?? null;
+  const cafeHome = cafe?.role === "STAFF" ? "/barista/till" : "/barista";
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-cafe", !!cafe);
+    if (cafe && !/^\/(barista|account|privacy)(\/|$)/.test(path)) router.replace(cafeHome);
+  }, [cafe, cafeHome, path, router]);
+
+  if (cafe) {
+    return (
+      <header className="nav" id="nav">
+        <Link className="brand" href={cafeHome} aria-label={`${cafe.name} portal`}>
+          <span className="brand-mark"><Logo size={16} /></span>
+          <span className="brand-word">{cafe.name}</span>
+        </Link>
+        <nav className="nav-links" aria-label="Main">
+          {cafe.role === "ADMIN" && <Link href="/barista" aria-current={cur("/barista")}>Dashboard</Link>}
+          <Link href="/barista/till" aria-current={cur("/barista/till")}>Till</Link>
+        </nav>
+        <div className="nav-right">
+          <button className="icon-btn" onClick={toggleTheme} aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}>
+            <Icon name={theme === "light" ? "i-moon" : "i-sun"} size={19} />
+          </button>
+          <Link className="small muted" href="/account" title="Account" style={{ fontWeight: 600, whiteSpace: "nowrap", textDecoration: "none" }}>{me!.user.name.split(" ")[0]}</Link>
+          <button className="btn btn-ghost btn-sm" onClick={logout}>Sign out</button>
+        </div>
+      </header>
+    );
+  }
+
   return (
     <>
       <header className="nav" id="nav">
