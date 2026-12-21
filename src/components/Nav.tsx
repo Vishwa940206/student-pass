@@ -138,6 +138,7 @@ export function Nav() {
           <Link href="/campus" aria-current={cur("/campus")}>Campus Life</Link>
           <Link href={role === "INSTITUTION_STAFF" ? "/institution" : "/for-institutions"} aria-current={cur("/institution") ?? cur("/for-institutions")}>Institutions</Link>
           {portal && portal[0] !== "/institution" && <Link href={portal[0]} aria-current={cur(portal[0])}>{portal[1]}</Link>}
+          {role === "ADMIN" && <Link href="/barista" aria-current={cur("/barista")}>Coffee</Link>}
         </nav>
         <div className="nav-right">
           <label className="sr" htmlFor="lang">Language</label>
@@ -201,6 +202,7 @@ export function Nav() {
             <>
               <Link className="btn btn-ghost btn-sm" href="/account" onClick={() => setMore(false)}>Account</Link>
               {portal && <Link className="btn btn-ghost btn-sm" href={portal[0]} onClick={() => setMore(false)}>{portal[1]}</Link>}
+              {role === "ADMIN" && <Link className="btn btn-ghost btn-sm" href="/barista" onClick={() => setMore(false)}>Coffee programme</Link>}
               <button className="btn btn-ghost btn-sm" onClick={() => { setMore(false); logout(); }}>Sign out</button>
             </>
           ) : (

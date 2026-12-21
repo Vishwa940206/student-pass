@@ -102,6 +102,7 @@ export function CouponsPanel({ meta }: { meta: Meta }) {
           </table></div>
         )}
       </div>
+      <CouponList meta={meta} />
       {stock.data && stock.data.imports.length > 0 && (
         <div className="card panel">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
@@ -113,6 +114,79 @@ export function CouponsPanel({ meta }: { meta: Meta }) {
               <div className="meta" style={{ textAlign: "right" }}><b>{i.imported}</b> imported<br />{i.duplicates} duplicates · {i.invalid} invalid</div></div>
           ))}
         </div>
+      )}
+    </div>
+  );
+}
+
+interface CouponRow {
+  id: string; code: string; status: "AVAILABLE" | "ASSIGNED" | "USED" | "EXPIRED" | "VOID"; expiresAt: string | null; uploadedAt: string;
+  university: string; coffee: string | null; file: string; heldBy: string | null;
+  redeemed: null | { at: string; ref: string; outlet: string; student: string; priceCents: number; payableCents: number };
+}
+const STATUS_LABEL: Record<CouponRow["status"], [string, string]> = {
+  AVAILABLE: ["Not used", "pill"], ASSIGNED: ["Not used · on a student’s QR", "pill"], USED: ["Used", "pill good"], EXPIRED: ["Expired", "pill"], VOID: ["Void", "pill"],
+};
+const FILTERS: [string, string][] = [["", "All"], ["UNUSED", "Not used"], ["USED", "Used"], ["EXPIRED", "Expired"], ["VOID", "Void"]];
+
+/** Every coupon, one row each: used or not, and where and by whom it was redeemed. */
+function CouponList({ meta }: { meta: Meta }) {
+  const [status, setStatus] = useState("");
+  const [inst, setInst] = useState("");
+  const [q, setQ] = useState("");
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(0);
+  const qs = new URLSearchParams({ ...(status && { status }), ...(inst && { institutionId: inst }), ...(search && { q: search }), page: String(page) }).toString();
+  const { data, error } = useData<{ total: number; page: number; pageSize: number; coupons: CouponRow[] }>(`/coffee/coupons/list?${qs}`);
+  const pages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
+  const d = (s: string) => new Date(s).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Colombo" });
+  return (
+    <div className="card panel">
+      <h3 className="h-card" style={{ margin: 0 }}>All coupons: used and not used</h3>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+        <div className="seg" role="group" aria-label="Coupon status">
+          {FILTERS.map(([v, l]) => <button key={v} type="button" className={`btn btn-sm ${status === v ? "btn-primary" : "btn-ghost"}`} onClick={() => { setStatus(v); setPage(0); }}>{l}</button>)}
+        </div>
+        {meta.viewer !== "institution" && meta.institutions.length > 1 && (
+          <select className="select" aria-label="University" value={inst} onChange={(e) => { setInst(e.target.value); setPage(0); }} style={{ maxWidth: 220 }}>
+            <option value="">All universities</option>
+            {meta.institutions.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}
+          </select>
+        )}
+        <form style={{ display: "flex", gap: 6 }} onSubmit={(e) => { e.preventDefault(); setSearch(q.trim()); setPage(0); }}>
+          <input className="input" aria-label="Find a coupon" placeholder="Full code or last 4" value={q} onChange={(e) => setQ(e.target.value)} style={{ maxWidth: 200 }} />
+          <button className="btn btn-ghost btn-sm">Find</button>
+          {search && <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setQ(""); setSearch(""); setPage(0); }}>Clear</button>}
+        </form>
+      </div>
+      {error && <div className="form-error">{error}</div>}
+      {!data ? <p className="muted">Loading…</p> : data.coupons.length === 0 ? <p className="muted" style={{ margin: 0 }}>{search ? "No coupon matches that code." : "No coupons here."}</p> : (
+        <>
+          <p className="tiny muted" style={{ margin: 0 }}>{data.total.toLocaleString()} coupon{data.total === 1 ? "" : "s"} · codes show their last 4 characters</p>
+          <div className="cf-table-wrap"><table className="gradebook">
+            <thead><tr><th>Code</th><th>Status</th><th>University</th><th>Redeemed</th><th>Outlet</th><th>Student</th><th className="num">University pays</th><th>Expires</th><th>Uploaded</th></tr></thead>
+            <tbody>{data.coupons.map((c) => (
+              <tr key={c.id}>
+                <td><code>{c.code}</code></td>
+                <td><span className={STATUS_LABEL[c.status][1]}>{STATUS_LABEL[c.status][0]}</span></td>
+                <td>{c.university}</td>
+                <td>{c.redeemed ? <>{d(c.redeemed.at)}<div className="tiny muted"><code>{c.redeemed.ref}</code></div></> : "—"}</td>
+                <td>{c.redeemed?.outlet ?? "—"}</td>
+                <td>{c.redeemed?.student ?? c.heldBy ?? "—"}</td>
+                <td className="num">{c.redeemed ? formatLkr(c.redeemed.payableCents) : "—"}</td>
+                <td>{c.expiresAt ? new Date(c.expiresAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—"}</td>
+                <td className="tiny">{d(c.uploadedAt)}<div className="muted">{c.file}</div></td>
+              </tr>
+            ))}</tbody>
+          </table></div>
+          {pages > 1 && (
+            <div style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "flex-end" }}>
+              <button className="btn btn-ghost btn-sm" disabled={page === 0} onClick={() => setPage(page - 1)}>← Previous</button>
+              <span className="tiny">Page {page + 1} of {pages}</span>
+              <button className="btn btn-ghost btn-sm" disabled={page + 1 >= pages} onClick={() => setPage(page + 1)}>Next →</button>
+            </div>
+          )}
+        </>
       )}
     </div>
   );
