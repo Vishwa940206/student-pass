@@ -1,0 +1,11 @@
+-- AlterTable
+ALTER TABLE "CoffeeRedemption" ADD COLUMN     "scanAccuracyM" INTEGER,
+ADD COLUMN     "scanDistanceM" INTEGER,
+ADD COLUMN     "scanLat" DOUBLE PRECISION,
+ADD COLUMN     "scanLng" DOUBLE PRECISION;
+
+-- AlterTable
+ALTER TABLE "MerchantLocation" ADD COLUMN     "lat" DOUBLE PRECISION,
+ADD COLUMN     "lng" DOUBLE PRECISION,
+ADD COLUMN     "radiusM" INTEGER NOT NULL DEFAULT 150;
+

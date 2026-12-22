@@ -7,7 +7,7 @@ import { NewAccountNotice } from "@/app/institution/StaffPanel";
 interface Team {
   name: string;
   me: string;
-  outlets: { id: string; name: string; code: string; district: string; inProgramme: boolean; redemptions: number }[];
+  outlets: { id: string; name: string; code: string; district: string; inProgramme: boolean; redemptions: number; lat: number | null; lng: number | null; radiusM: number }[];
   staff: { id: string; name: string; email: string; role: "ADMIN" | "STAFF" }[];
 }
 
@@ -30,6 +30,35 @@ export function TeamPanel() {
     const form = e.currentTarget; const f = new FormData(form);
     run(() => api("/coffee/team/outlets", { method: "POST", json: { name: f.get("name"), code: f.get("code"), district: f.get("district") } }).then(() => form.reset()), "Outlet added");
   };
+  const patch = (id: string, json: unknown, done: string) => run(() => api(`/coffee/team/outlets/${id}`, { method: "PATCH", json }), done);
+  const setFromHere = (o: Team["outlets"][number]) => {
+    if (!navigator.geolocation) { toast("This browser can’t share its location"); return; }
+    toast("Getting your location…");
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        const acc = Math.round(p.coords.accuracy);
+        if (!window.confirm(`Save this spot as ${o.name}'s location?\n\n${p.coords.latitude.toFixed(6)}, ${p.coords.longitude.toFixed(6)} (accurate to about ${acc} m).\n\nDo this while standing inside the outlet.`)) return;
+        patch(o.id, { lat: p.coords.latitude, lng: p.coords.longitude }, `${o.name} location saved`);
+      },
+      (e) => toast(e.code === 1 ? "Location permission was refused" : "Couldn’t get your location. Try again near a window."),
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 },
+    );
+  };
+  const typeIn = (o: Team["outlets"][number]) => {
+    const v = window.prompt(`Coordinates for ${o.name}, as "latitude, longitude".\nTip: in Google Maps, long-press the shop and copy the numbers shown.`, o.lat != null ? `${o.lat}, ${o.lng}` : "");
+    if (v == null) return;
+    const m = v.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);
+    if (!m) { toast("Use the format 6.9147, 79.8527"); return; }
+    patch(o.id, { lat: Number(m[1]), lng: Number(m[2]) }, `${o.name} location saved`);
+  };
+  const radius = (o: Team["outlets"][number]) => {
+    const v = window.prompt(`How far from the saved spot can a till phone be at ${o.name}? (metres, 30–2000)\nIndoor GPS can be 20–100 m out, so 150 m suits most shops; use more in large malls.`, String(o.radiusM));
+    if (v == null) return;
+    const n = Math.round(Number(v));
+    if (!(n >= 30 && n <= 2000)) { toast("Use a number from 30 to 2000"); return; }
+    patch(o.id, { radiusM: n }, `${o.name} range set to ${n} m`);
+  };
+
   const addStaff = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget; const f = new FormData(form);
@@ -48,8 +77,22 @@ export function TeamPanel() {
         {t.outlets.length === 0 && <p className="muted" style={{ margin: 0 }}>No outlets yet. Add your first one below. Till staff choose their outlet when they redeem.</p>}
         {t.outlets.map((o) => (
           <div key={o.id} className="list-row">
-            <div><b>{o.name}</b> <span className="pill">{o.code}</span><div className="meta">{o.district} · {o.redemptions} redemption{o.redemptions === 1 ? "" : "s"} · {o.inProgramme ? "Redeeming coffees" : "Paused"}</div></div>
-            <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => run(() => api(`/coffee/team/outlets/${o.id}`, { method: "PATCH", json: { inProgramme: !o.inProgramme } }), o.inProgramme ? "Outlet paused" : "Outlet reopened")}>{o.inProgramme ? "Pause" : "Reopen"}</button>
+            <div>
+              <b>{o.name}</b> <span className="pill">{o.code}</span>
+              <div className="meta">{o.district} · {o.redemptions} redemption{o.redemptions === 1 ? "" : "s"} · {o.inProgramme ? "Redeeming coffees" : "Paused"}</div>
+              <div className="meta">
+                {o.lat != null
+                  ? <>📍 Location set · till phones must be within <b>{o.radiusM} m</b> · <a href={`https://www.google.com/maps?q=${o.lat},${o.lng}`} target="_blank" rel="noreferrer">View on map</a></>
+                  : <span style={{ color: "var(--sun-ink, #9a5b00)" }}>⚠ No location yet: any phone can redeem for this outlet</span>}
+              </div>
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 6 }}>
+                <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => setFromHere(o)}>Use my current location</button>
+                <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => typeIn(o)}>Enter coordinates</button>
+                {o.lat != null && <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => radius(o)}>Range ({o.radiusM} m)</button>}
+                {o.lat != null && <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => window.confirm(`Remove ${o.name}'s location? Phones anywhere could then redeem for it.`) && patch(o.id, { lat: null, lng: null }, "Location removed")}>Remove location</button>}
+              </div>
+            </div>
+            <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => patch(o.id, { inProgramme: !o.inProgramme }, o.inProgramme ? "Outlet paused" : "Outlet reopened")}>{o.inProgramme ? "Pause" : "Reopen"}</button>
           </div>
         ))}
         <form onSubmit={addOutlet} className="cf-form" style={{ marginTop: 6 }}>

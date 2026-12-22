@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   description: "How Student Pass (Pvt) Ltd collects, uses and protects personal data on Student Pass and the Barista Till app.",
 };
 
-const UPDATED = "20 December 2026";
+const UPDATED = "22 December 2026";
 const CONTACT = process.env.NEXT_PUBLIC_SUPPORT_EMAIL;
 
 export default function Privacy() {
@@ -35,11 +35,17 @@ export default function Privacy() {
             <li><strong>Technical data:</strong> a sign-in cookie (or, in the Barista Till app, a sign-in token kept in the phone&rsquo;s secure keychain), and basic server logs such as IP address and time, used for security and to stop abuse.</li>
           </ul>
 
-          <h2>Barista Till app and the camera</h2>
+          <h2>Barista Till app: camera and location</h2>
           <p>
             The Barista Till app asks for camera access only to scan a student&rsquo;s Coffee Redeem QR code. The camera image is processed on the
-            phone and is never recorded, stored or uploaded. Only the scanned code is sent to our servers to check and redeem the coffee. The app
-            does not collect location, contacts, photos or advertising identifiers.
+            phone and is never recorded, stored or uploaded. Only the scanned code is sent to our servers to check and redeem the coffee.
+          </p>
+          <p>
+            The app also asks for the phone&rsquo;s location, to pick the outlet it is at and to confirm that a coffee is redeemed at that outlet.
+            Location is read only while the app is open, when it starts and at the moment a code is scanned and confirmed. It is never tracked in
+            the background. With each redemption we store the phone&rsquo;s position and its distance from the outlet, so Barista and the
+            university can check where the coffee was served. Students&rsquo; locations are never collected. The app does not collect contacts,
+            photos or advertising identifiers.
           </p>
 
           <h2>How we use it</h2>

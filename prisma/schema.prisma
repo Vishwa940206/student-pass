@@ -197,6 +197,9 @@ model MerchantLocation {
   name        String
   district    String
   inProgramme Boolean  @default(true)
+  lat         Float? // outlet position for the till's location check; null = not checked
+  lng         Float?
+  radiusM     Int      @default(150)
 
   authorizations Authorization[]
   offerLinks     OfferLocation[]
@@ -1151,6 +1154,10 @@ model CoffeeRedemption {
   discountCents  Int
   payableCents   Int // price − discount; paid by `payer`
   payer          CoffeePayer
+  scanLat        Float? // where the till phone was when it redeemed
+  scanLng        Float?
+  scanAccuracyM  Int?
+  scanDistanceM  Int? // metres from the outlet's saved position
   day            DateTime          @db.Date // Asia/Colombo calendar day
   settlementId   String?
   settlement     CoffeeSettlement? @relation(fields: [settlementId], references: [id])

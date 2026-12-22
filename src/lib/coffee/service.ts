@@ -2,6 +2,7 @@ import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import { checkAtOutlet, distanceM, type Position } from "./geo";
 import { ApiError } from "@/lib/api";
 import { humanCode } from "@/lib/codes";
 import { limit } from "@/lib/rate-limit";
@@ -184,10 +185,10 @@ async function check(tx: Tx | typeof db, merchantId: string, staffId: string, ra
   return { t, c, st, product: product!, split, sponsored, check: { tokenId: t.id, couponId: c.id } as TokenCheck };
 }
 
-async function location(merchantId: string, locationId: string) {
-  const l = await db.merchantLocation.findFirst({ where: { id: locationId, merchantId, inProgramme: true }, select: { id: true, name: true } });
+async function location(merchantId: string, locationId: string, pos: Position | undefined) {
+  const l = await db.merchantLocation.findFirst({ where: { id: locationId, merchantId, inProgramme: true }, select: { id: true, name: true, lat: true, lng: true, radiusM: true } });
   if (!l) throw new ApiError(400, "BAD_LOCATION", "Choose your outlet");
-  return l;
+  return { ...l, ...checkAtOutlet(l, pos) };
 }
 
 const preview = (r: Awaited<ReturnType<typeof check>>) => ({
@@ -202,9 +203,9 @@ const preview = (r: Awaited<ReturnType<typeof check>>) => ({
 });
 
 /** Step 1 at the till: check the QR and show what will happen. Marks the token as scanned by this staff member. */
-export async function scan(v: { user: CurrentUser; merchantId: string }, raw: string, locationId: string) {
+export async function scan(v: { user: CurrentUser; merchantId: string }, raw: string, locationId: string, pos?: Position) {
   await limit("coffee:scan", v.user.id, 120, 60);
-  await location(v.merchantId, locationId);
+  await location(v.merchantId, locationId, pos);
   const r = await check(db, v.merchantId, v.user.id, raw.trim(), "scan");
   await db.couponQrToken.update({ where: { id: r.t.id }, data: { scannedAt: new Date(), scannedById: v.user.id } });
   return { ...preview(r), confirmBy: new Date(Date.now() + CONFIRM_GRACE_SECONDS * 1000).toISOString() };
@@ -215,9 +216,11 @@ export async function scan(v: { user: CurrentUser; merchantId: string }, raw: st
  * everything, records the price split and marks the coupon USED. A retry with the same
  * idempotency key returns the same redemption; a second till racing for the same coupon fails.
  */
-export async function redeem(v: { user: CurrentUser; merchantId: string }, raw: string, locationId: string, idempotencyKey: string) {
+export async function redeem(v: { user: CurrentUser; merchantId: string }, raw: string, locationId: string, idempotencyKey: string, pos?: Position) {
   await limit("coffee:redeem", v.user.id, 60, 60);
-  const loc = await location(v.merchantId, locationId);
+  const existing0 = await db.coffeeRedemption.findUnique({ where: { idempotencyKey }, include: { location: { select: { name: true } } } });
+  if (existing0 && existing0.staffId === v.user.id) return { redemption: present(existing0), replay: true };
+  const loc = await location(v.merchantId, locationId, pos);
   const existing = await db.coffeeRedemption.findUnique({ where: { idempotencyKey }, include: { location: { select: { name: true } } } });
   if (existing) {
     if (existing.staffId !== v.user.id) throw new ApiError(409, "IDEMPOTENCY_CONFLICT", "That request id was already used");
@@ -239,6 +242,8 @@ export async function redeem(v: { user: CurrentUser; merchantId: string }, raw: 
           studentId: c.st.id, locationId: loc.id, staffId: v.user.id, staffName: v.user.name, productName: c.product.name,
           priceCents: c.split.priceCents, discountBps: c.c.discountBps, discountCents: c.split.discountCents, payableCents: c.split.payableCents,
           payer: c.sponsored ? "INSTITUTION" : "STUDENT", day: colomboDay(now),
+          ...(pos && { scanLat: pos.lat, scanLng: pos.lng, scanAccuracyM: pos.accuracy != null ? Math.round(pos.accuracy) : null }),
+          scanDistanceM: loc.distanceM ?? (pos && loc.lat != null && loc.lng != null ? Math.round(distanceM(loc.lat, loc.lng, pos.lat, pos.lng)) : null),
         },
         include: { location: { select: { name: true } } },
       });

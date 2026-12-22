@@ -317,7 +317,7 @@ function PaymentsCard({ meta, payments, reload, f }: { meta: Meta; payments: Pay
   );
 }
 
-interface Red { id: string; ref: string; createdAt: string; productName: string; priceCents: number; discountCents: number; payableCents: number; payer: "INSTITUTION" | "STUDENT"; staffName: string; settlementId: string | null; institution: { name: string }; location: { name: string }; student: { studentNumber: string; user: { name: string } }; code?: string }
+interface Red { id: string; ref: string; createdAt: string; productName: string; priceCents: number; discountCents: number; payableCents: number; payer: "INSTITUTION" | "STUDENT"; staffName: string; settlementId: string | null; scanDistanceM: number | null; institution: { name: string }; location: { name: string }; student: { studentNumber: string; user: { name: string } }; code?: string }
 
 export function RedemptionsPanel({ f, meta }: { f: Filters; meta: Meta }) {
   const { data, error } = useData<{ redemptions: Red[] }>(`/coffee/redemptions?${f.qs}`);
@@ -334,12 +334,12 @@ export function RedemptionsPanel({ f, meta }: { f: Filters; meta: Meta }) {
         {!data ? <p className="muted">Loading…</p> : data.redemptions.length === 0 ? <p className="muted">No redemptions in this period.</p> : (
           <div className="cf-table-wrap">
             <table className="gradebook">
-              <thead><tr><th>When</th><th>Student</th>{!inst && <th>University</th>}<th>Outlet</th><th>Coffee</th><th className="num">Price</th><th className="num">Discount</th><th className="num">Payable</th><th>Paid by</th>{!inst && <th>Coupon</th>}<th>Ref</th></tr></thead>
+              <thead><tr><th>When</th><th>Student</th>{!inst && <th>University</th>}<th>Outlet</th><th title="How far the till phone was from the outlet’s saved location">Phone at outlet</th><th>Coffee</th><th className="num">Price</th><th className="num">Discount</th><th className="num">Payable</th><th>Paid by</th>{!inst && <th>Coupon</th>}<th>Ref</th></tr></thead>
               <tbody>
                 {data.redemptions.map((r) => (
                   <tr key={r.id}>
                     <td>{when(r.createdAt)}</td><td>{r.student.user.name}<div className="tiny muted">{r.student.studentNumber}</div></td>{!inst && <td>{r.institution.name}</td>}
-                    <td>{r.location.name}<div className="tiny muted">{r.staffName}</div></td><td>{r.productName}</td>
+                    <td>{r.location.name}<div className="tiny muted">{r.staffName}</div></td><td>{r.scanDistanceM == null ? <span className="tiny muted">Not checked</span> : <span className="pill good">📍 {r.scanDistanceM >= 1000 ? `${(r.scanDistanceM / 1000).toFixed(1)} km` : `${r.scanDistanceM} m`}</span>}</td><td>{r.productName}</td>
                     <td className="num">{lkr(r.priceCents)}</td><td className="num">{lkr(r.discountCents)}</td><td className="num">{lkr(r.payableCents)}</td>
                     <td>{r.payer === "INSTITUTION" ? <span className="pill good">University</span> : <span className="pill">Student</span>}</td>{!inst && <td><code>{r.code}</code></td>}<td><code>{r.ref}</code>{r.settlementId && <span title="In a finalised settlement"> 🔒</span>}</td>
                   </tr>

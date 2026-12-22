@@ -65,7 +65,7 @@ export async function signOut() {
   await saveToken(null);
 }
 
-export interface Outlet { id: string; name: string; code: string; district: string; today: number }
+export interface Outlet { id: string; name: string; code: string; district: string; today: number; lat: number | null; lng: number | null; radiusM: number }
 export interface Till { role: "partner-admin" | "partner-staff"; merchant: string; user: { name: string }; locations: Outlet[] }
 export interface Preview { student: { firstName: string; institution: string }; coffee: string; priceCents: number; discountBps: number; discountCents: number; payableCents: number; payer: "INSTITUTION" | "STUDENT"; studentPaysCents: number; confirmBy: string }
 export interface Done { ref: string; coffee: string; studentPaysCents: number; outlet: string; student?: { firstName: string; institution: string } }

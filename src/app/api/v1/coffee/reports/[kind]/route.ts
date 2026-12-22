@@ -23,10 +23,10 @@ export const GET = handler(async (req, ctx: RouteContext<"/api/v1/coffee/reports
     const rows = await listRedemptions(v, { range, institutionId: inst, locationId: sp.get("locationId") }, 100_000);
     sheet = {
       name: "Redemptions", money: [9, 11, 12, 13],
-      headers: ["Ref", "Date & time (Colombo)", "Day", "University", "Student", "Student no.", "Outlet", "Staff", "Coffee", "Price (LKR)", "Discount %", "Café discount (LKR)", "Payable (LKR)", "Student paid (LKR)", "Paid by", "Coupon", "Settled"],
+      headers: ["Ref", "Date & time (Colombo)", "Day", "University", "Student", "Student no.", "Outlet", "Staff", "Coffee", "Price (LKR)", "Discount %", "Café discount (LKR)", "Payable (LKR)", "Student paid (LKR)", "Paid by", "Coupon", "Settled", "Phone distance from outlet (m)"],
       rows: rows.map((r) => [r.ref, colombo(r.createdAt), dayKey(r.day), r.institution.name, r.student.user.name, r.student.studentNumber, r.location.name, r.staffName, r.productName,
         lkr(r.priceCents), r.discountBps / 100, lkr(r.discountCents), lkr(r.payableCents), lkr(r.payer === "STUDENT" ? r.payableCents : 0),
-        r.payer === "INSTITUTION" ? "University" : "Student", v.kind === "institution" ? "" : `…${r.coupon.codeLast4}`, r.settlementId ? "Finalised" : "Open"]),
+        r.payer === "INSTITUTION" ? "University" : "Student", v.kind === "institution" ? "" : `…${r.coupon.codeLast4}`, r.settlementId ? "Finalised" : "Open", r.scanDistanceM ?? ""]),
     };
   } else if (kind === "daily" || kind === "monthly") {
     const { days } = await settlementDays(v, range, inst);

@@ -3,6 +3,9 @@ import { useRef, useState } from "react";
 import { api, ApiFailure, formatLkr, toast } from "@/lib/client";
 import { Scanner } from "@/app/pos/PosTill";
 import { useData, type Meta } from "./Finance";
+import { getFix } from "@/lib/geo-client";
+
+const here = async () => { const f = await getFix(); return f && { lat: f.lat, lng: f.lng, accuracy: f.accuracy }; };
 
 interface Summary { total: number; valid: number; duplicates: number; invalid: number; byInstitution: { institutionId: string; name: string; count: number }[]; issues: { index: number; code?: string; reason: string }[] }
 interface Stock { institutionId: string; name: string; AVAILABLE: number; ASSIGNED: number; USED: number; EXPIRED: number; VOID: number }
@@ -246,7 +249,7 @@ export function TillPanel({ locations }: { locations: { id: string; name: string
     if (!loc) return toast("Choose your outlet first");
     setBusy(true); setResult(null); setPre(null);
     try {
-      const p = await api<Preview>("/coffee/till/scan", { method: "POST", json: { token, locationId: loc } });
+      const p = await api<Preview>("/coffee/till/scan", { method: "POST", json: { token, locationId: loc, position: await here() } });
       key.current = crypto.randomUUID(); setPre({ token, p }); setCode("");
     } catch (e) { setResult({ ok: false, message: (e as ApiFailure).message }); } finally { setBusy(false); }
   };
@@ -254,7 +257,7 @@ export function TillPanel({ locations }: { locations: { id: string; name: string
     if (!pre) return;
     setBusy(true);
     try {
-      const r = await api<{ redemption: Done }>("/coffee/till/redeem", { method: "POST", json: { token: pre.token, locationId: loc }, headers: { "idempotency-key": key.current } });
+      const r = await api<{ redemption: Done }>("/coffee/till/redeem", { method: "POST", json: { token: pre.token, locationId: loc, position: await here() }, headers: { "idempotency-key": key.current } });
       setResult({ ok: true, d: { ...r.redemption, student: r.redemption.student ?? pre.p.student } }); setPre(null);
     } catch (e) { setResult({ ok: false, message: (e as ApiFailure).message }); setPre(null); } finally { setBusy(false); }
   };

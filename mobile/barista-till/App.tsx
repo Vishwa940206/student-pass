@@ -9,6 +9,7 @@ import { api, ApiFailure, idemKey, loadToken, saveOutlet, savedOutlet, signIn, s
 import { Backdrop, Brand, Button, H1, Logo, P } from "./src/ui";
 import { Manual, OutletPicker, Problem, Review, Scanner, SignIn, Success } from "./src/screens";
 import { C, F } from "./src/theme";
+import { asPosition, getFix, rankOutlets, type Fix } from "./src/geo";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -25,6 +26,8 @@ function explain(e: ApiFailure): { title: string; message: string } {
   if (/expired/i.test(m)) return { title: "Code expired", message: "Ask the student to open Coffee Redeem again. The code refreshes every 60 seconds." };
   if (/already|used/i.test(m)) return { title: "Already redeemed", message: m };
   if (/limit|this week|this month|this year/i.test(m)) return { title: "No coffee left", message: m };
+  if (/turn on location/i.test(m)) return { title: "Turn on location", message: `${m}. Allow location for Barista Till in the phone’s settings, then try again.` };
+  if (/isn’t at|isn't at/i.test(m)) return { title: "Wrong outlet?", message: `${m}. Check the outlet at the top, or move closer to the counter and scan again.` };
   return { title: "Can’t redeem", message: m };
 }
 
@@ -34,15 +37,28 @@ export default function App() {
   const [outletId, setOutletId] = useState<string | null>(null);
   const [screen, setScreen] = useState<Screen>({ k: "loading" });
   const [menu, setMenu] = useState(false);
+  const [fix, setFix] = useState<Fix | null>(null);
+  const [auto, setAuto] = useState(false);
 
   const load = useCallback(async (keepScreen = false) => {
     try {
       const t = await api<Till>("/coffee/till");
       setTill(t);
+      if (keepScreen) return;
       const saved = await savedOutlet();
-      const pick = t.locations.find((l) => l.id === saved)?.id ?? (t.locations.length === 1 ? t.locations[0].id : null);
+      let pick = t.locations.find((l) => l.id === saved)?.id ?? (t.locations.length === 1 ? t.locations[0].id : null);
+      let detected = false;
+      // Outlets with a saved position: GPS picks the one this phone is at.
+      if (t.locations.some((l) => l.lat != null)) {
+        const f = await getFix();
+        setFix(f ?? null);
+        const near = rankOutlets(t.locations, f).find((r) => r.inRange);
+        if (near) { pick = near.o.id; detected = true; await saveOutlet(pick); }
+        else if (f && t.locations.find((l) => l.id === pick)?.lat != null) pick = null;
+      }
+      setAuto(detected);
       setOutletId(pick);
-      if (!keepScreen) setScreen(pick ? { k: "scan" } : { k: "outlet" });
+      setScreen(pick ? { k: "scan" } : { k: "outlet" });
     } catch (e) {
       const f = e as ApiFailure;
       if (f.status === 401) { await signOut(); setScreen({ k: "signin" }); }
@@ -59,7 +75,9 @@ export default function App() {
   useEffect(() => { if (fonts && screen.k !== "loading") SplashScreen.hideAsync().catch(() => {}); }, [fonts, screen.k]);
 
   const outlet = till?.locations.find((l) => l.id === outletId) ?? null;
-  const pickOutlet = async (id: string) => { await saveOutlet(id); setOutletId(id); Haptics.selectionAsync().catch(() => {}); setScreen({ k: "scan" }); };
+  const pickOutlet = async (id: string) => { await saveOutlet(id); setOutletId(id); setAuto(false); Haptics.selectionAsync().catch(() => {}); setScreen({ k: "scan" }); };
+  const openPicker = () => { setScreen({ k: "outlet" }); getFix(0).then((f) => f && setFix(f)); };
+  const position = async () => { const f = await getFix(); if (f) setFix(f); return asPosition(f); };
   const doSignOut = async () => { setMenu(false); await signOut(); setTill(null); setScreen({ k: "signin" }); };
 
   const check = useCallback(async (raw: string) => {
@@ -68,7 +86,7 @@ export default function App() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     setScreen({ k: "checking" });
     try {
-      const p = await api<Preview>("/coffee/till/scan", { method: "POST", json: { token, locationId: outletId } });
+      const p = await api<Preview>("/coffee/till/scan", { method: "POST", json: { token, locationId: outletId, position: await position() } });
       setScreen({ k: "review", token, p, key: idemKey() });
     } catch (e) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
@@ -78,7 +96,7 @@ export default function App() {
 
   const confirm = async (r: Extract<Screen, { k: "review" }>) => {
     try {
-      const res = await api<{ redemption: Done }>("/coffee/till/redeem", { method: "POST", json: { token: r.token, locationId: outletId }, headers: { "Idempotency-Key": r.key } });
+      const res = await api<{ redemption: Done }>("/coffee/till/redeem", { method: "POST", json: { token: r.token, locationId: outletId, position: await position() }, headers: { "Idempotency-Key": r.key } });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       setScreen({ k: "done", d: { ...res.redemption, student: res.redemption.student ?? r.p.student } });
       load(true);
@@ -103,8 +121,8 @@ export default function App() {
               <Brand />
               <View style={{ flex: 1 }} />
               {outlet && screen.k !== "outlet" && (
-                <Pressable onPress={() => setScreen({ k: "outlet" })} style={s.chip} accessibilityRole="button" accessibilityLabel={`Outlet ${outlet.name}. Change outlet`}>
-                  <View style={s.dot} /><Text style={s.chipText} numberOfLines={1}>{outlet.name}</Text><Text style={{ color: C.mute, fontSize: 11 }}>▾</Text>
+                <Pressable onPress={openPicker} style={s.chip} accessibilityRole="button" accessibilityLabel={`Outlet ${outlet.name}${auto ? ", detected by location" : ""}. Change outlet`}>
+                  {auto ? <Text style={{ fontSize: 11 }}>📍</Text> : <View style={s.dot} />}<Text style={s.chipText} numberOfLines={1}>{outlet.name}</Text><Text style={{ color: C.mute, fontSize: 11 }}>▾</Text>
                 </Pressable>
               )}
               <Pressable onPress={() => setMenu(true)} style={s.icon} accessibilityRole="button" accessibilityLabel="Menu">
@@ -123,7 +141,7 @@ export default function App() {
                 <Button title="Sign in with a Barista login" onPress={doSignOut} style={{ alignSelf: "stretch" }} />
               </View>
             )}
-            {screen.k === "outlet" && till && <OutletPicker till={till} current={outletId} onPick={pickOutlet} />}
+            {screen.k === "outlet" && till && <OutletPicker till={till} current={outletId} fix={fix} onPick={pickOutlet} />}
             {(screen.k === "scan" || screen.k === "checking") && outlet && <Scanner outlet={outlet} checking={screen.k === "checking"} onCode={check} onManual={() => setScreen({ k: "manual" })} />}
             {screen.k === "manual" && <Manual onCheck={check} onBack={backToScan} />}
             {screen.k === "review" && <Review p={screen.p} onConfirm={() => confirm(screen)} onCancel={backToScan} onExpired={expired} />}
@@ -138,7 +156,7 @@ export default function App() {
           <SafeAreaView edges={["top"]} style={{ alignItems: "flex-end", paddingHorizontal: 18 }}>
             <View style={s.menu}>
               <View style={s.menuWho}><Text style={s.menuName}>{till?.user.name}</Text><Text style={s.menuMeta}>{till?.merchant} · {till?.role === "partner-admin" ? "Admin" : "Till staff"}</Text></View>
-              <MenuItem label="Change outlet" onPress={() => { setMenu(false); setScreen({ k: "outlet" }); }} />
+              <MenuItem label="Change outlet" onPress={() => { setMenu(false); openPicker(); }} />
               {till?.role === "partner-admin" && <MenuItem label="Open Barista portal" onPress={() => { setMenu(false); Linking.openURL(API_URL.replace(/\/api\/v1$/, "") + "/barista"); }} />}
               <MenuItem label="Sign out" onPress={doSignOut} />
             </View>

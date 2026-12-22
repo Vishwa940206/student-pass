@@ -192,7 +192,7 @@ export async function listRedemptions(v: CoffeeViewer, f: RedemptionFilter, take
   return db.coffeeRedemption.findMany({
     where: redemptionWhere(v, f), orderBy: { createdAt: "desc" }, take,
     select: {
-      id: true, ref: true, createdAt: true, day: true, productName: true, priceCents: true, discountBps: true, discountCents: true, payableCents: true, payer: true, staffName: true, settlementId: true,
+      id: true, ref: true, createdAt: true, day: true, productName: true, priceCents: true, discountBps: true, discountCents: true, payableCents: true, payer: true, staffName: true, settlementId: true, scanDistanceM: true,
       institution: { select: { name: true } }, location: { select: { name: true } },
       student: { select: { studentNumber: true, user: { select: { name: true } } } },
       coupon: { select: { codeLast4: true } },

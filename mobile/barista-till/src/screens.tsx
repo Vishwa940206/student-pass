@@ -5,6 +5,7 @@ import Svg, { Circle, Path } from "react-native-svg";
 import { C, F } from "./theme";
 import { Button, Enter, Ghost, H1, Kicker, Logo, P } from "./ui";
 import { lkr, type Done, type Outlet, type Preview, type Till } from "./api";
+import { fmtDistance, rankOutlets, type Fix } from "./geo";
 
 /* ───────── Sign in ───────── */
 
@@ -74,22 +75,23 @@ function SteamLine({ delay, tall }: { delay: number; tall: boolean }) {
 
 /* ───────── Outlet ───────── */
 
-export function OutletPicker({ till, current, onPick }: { till: Till; current: string | null; onPick: (id: string) => void }) {
+export function OutletPicker({ till, current, fix, onPick }: { till: Till; current: string | null; fix: Fix | null; onPick: (id: string) => void }) {
+  const geo = till.locations.some((l) => l.lat != null);
   return (
     <Enter>
       <ScrollView contentContainerStyle={{ gap: 14, paddingBottom: 24 }}>
         <Kicker>Good to see you, {till.user.name.split(" ")[0]}</Kicker>
         <H1>Which outlet are you at?</H1>
-        <P>This phone remembers it. You can change it any time from the top bar.</P>
+        <P>{geo && !fix ? "Turn on location so the app can find your outlet. Outlets with a saved location only accept phones that are there." : geo ? "Sorted by distance. Outlets out of range can’t redeem from this phone." : "This phone remembers it. You can change it any time from the top bar."}</P>
         {till.locations.length === 0
           ? <View style={st.empty}><P>No outlets are open for redemptions yet. Ask your Barista admin to add your outlet.</P></View>
-          : till.locations.map((l) => (
-            <Pressable key={l.id} onPress={() => onPick(l.id)} accessibilityRole="button" accessibilityLabel={`${l.name}, ${l.district}`}
-              style={({ pressed }) => [st.outlet, l.id === current && st.outletOn, pressed && { transform: [{ scale: 0.99 }] }]}>
+          : rankOutlets(till.locations, fix).map(({ o: l, d, inRange }) => (
+            <Pressable key={l.id} onPress={() => onPick(l.id)} accessibilityRole="button" accessibilityLabel={`${l.name}, ${l.district}${d != null ? `, ${fmtDistance(d)} away` : ""}${inRange ? ", you’re here" : ""}`}
+              style={({ pressed }) => [st.outlet, l.id === current && st.outletOn, inRange === false && { opacity: 0.55 }, pressed && { transform: [{ scale: 0.99 }] }]}>
               <View style={st.code}><Text style={st.codeText}>{l.code}</Text></View>
               <View style={{ flex: 1 }}>
-                <Text style={st.outletName}>{l.name}</Text>
-                <Text style={st.outletMeta}>{l.district} · {l.today} coffee{l.today === 1 ? "" : "s"} today</Text>
+                <Text style={st.outletName}>{l.name}{inRange ? "  📍 You’re here" : ""}</Text>
+                <Text style={st.outletMeta}>{l.district} · {l.today} coffee{l.today === 1 ? "" : "s"} today{d != null ? ` · ${fmtDistance(d)} away` : ""}</Text>
               </View>
               <Text style={{ color: C.mute, fontSize: 22 }}>›</Text>
             </Pressable>

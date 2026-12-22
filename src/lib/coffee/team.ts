@@ -10,12 +10,15 @@ export const OutletInput = z.object({
   name: z.string().trim().min(2).max(80),
   code: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{2,6}$/, "Code must be 2–6 letters or digits"),
   district: z.enum(DISTRICTS as unknown as [string, ...string[]]),
-});
+  lat: z.number().min(-90).max(90).nullable().optional(),
+  lng: z.number().min(-180).max(180).nullable().optional(),
+  radiusM: z.number().int().min(30).max(2000).optional(),
+}).refine((o) => (o.lat == null) === (o.lng == null), { message: "Give both latitude and longitude, or neither", path: ["lat"] });
 export const StaffInput = z.object({ name: z.string().trim().min(2).max(80), email: z.email().trim().toLowerCase(), role: z.enum(["ADMIN", "STAFF"]).default("STAFF") });
 
 export async function team(v: CoffeeViewer) {
   const [m, staff] = await Promise.all([
-    db.merchant.findUnique({ where: { id: v.merchantId }, select: { name: true, locations: { orderBy: { name: "asc" }, select: { id: true, name: true, code: true, district: true, inProgramme: true, _count: { select: { coffeeRedemptions: true } } } } } }),
+    db.merchant.findUnique({ where: { id: v.merchantId }, select: { name: true, locations: { orderBy: { name: "asc" }, select: { id: true, name: true, code: true, district: true, inProgramme: true, lat: true, lng: true, radiusM: true, _count: { select: { coffeeRedemptions: true } } } } } }),
     db.merchantStaff.findMany({ where: { merchantId: v.merchantId }, select: { merchantRole: true, user: { select: { id: true, name: true, email: true, createdAt: true } } }, orderBy: { user: { name: "asc" } } }),
   ]);
   return {
@@ -33,11 +36,11 @@ export async function addOutlet(v: CoffeeViewer, i: z.infer<typeof OutletInput>)
   return l;
 }
 
-export async function updateOutlet(v: CoffeeViewer, id: string, i: { name?: string; district?: string; inProgramme?: boolean }) {
+export async function updateOutlet(v: CoffeeViewer, id: string, i: { name?: string; district?: string; inProgramme?: boolean; lat?: number | null; lng?: number | null; radiusM?: number }) {
   const l = await db.merchantLocation.findFirst({ where: { id, merchantId: v.merchantId } });
   if (!l) throw new ApiError(404, "NOT_FOUND", "Outlet not found");
   const u = await db.merchantLocation.update({ where: { id }, data: i });
-  await audit(v, "outlet.update", id, { before: { name: l.name, district: l.district, open: l.inProgramme }, after: { name: u.name, district: u.district, open: u.inProgramme } });
+  await audit(v, "outlet.update", id, { before: { name: l.name, district: l.district, open: l.inProgramme }, after: { name: u.name, district: u.district, open: u.inProgramme }, ...((i.lat !== undefined || i.radiusM !== undefined) && { position: { before: [l.lat, l.lng, l.radiusM], after: [u.lat, u.lng, u.radiusM] } }) });
   return u;
 }
 
