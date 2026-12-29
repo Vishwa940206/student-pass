@@ -658,3 +658,16 @@ html:has(.bx) .appbar, html:has(.bx) .nav { display: none; }
 .cp-drop-txt b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cp-drop-txt small { font-size: 12.5px; color: var(--muted, #7B5D56); }
 .cp-drop-btn { flex: none; padding: 9px 16px; border-radius: 999px; font-weight: 600; font-size: 14px; color: #fff; background: var(--bb-orange, #F15931); box-shadow: 0 6px 16px color-mix(in oklab, var(--bb-orange, #F15931) 30%, transparent); }
+
+/* Barista outlets: company & bank details */
+.ob-card { margin-top: 8px; padding: 10px 14px; border-radius: 14px; background: color-mix(in oklab, var(--bb-cream, #FAF4F2) 80%, var(--surface)); border: 1px solid color-mix(in oklab, var(--bb-orange, #F15931) 16%, var(--line)); display: grid; gap: 4px; max-width: 460px; }
+.ob-row { display: grid; grid-template-columns: 110px 1fr; gap: 10px; font-size: 13.5px; align-items: center; }
+.ob-row span { color: var(--muted, #7B5D56); }
+.ob-row b { font-weight: 600; overflow-wrap: anywhere; }
+.ob-reveal { border: 0; background: none; color: var(--bb-orange, #F15931); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; padding: 0; }
+.ob-form { margin-top: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; padding: 14px; border-radius: 16px; background: color-mix(in oklab, var(--bb-cream, #FAF4F2) 80%, var(--surface)); }
+.ob-form .ob-wide { grid-column: 1 / -1; }
+@media (max-width: 640px) { .ob-form { grid-template-columns: 1fr; } }
+.bo { margin-top: 8px; display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 18px; border: 1px solid color-mix(in oklab, var(--bb-orange, #F15931) 22%, var(--line)); background: var(--surface); }
+.bo-issues { padding: 12px 14px; border-radius: 12px; background: #FDE8E2; color: #8A1A0A; font-size: 13.5px; display: grid; gap: 4px; max-height: 220px; overflow: auto; }
+[data-theme="dark"] .bo-issues { background: #3A1410; color: #FFB4A3; }

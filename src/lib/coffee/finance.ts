@@ -193,7 +193,7 @@ export async function listRedemptions(v: CoffeeViewer, f: RedemptionFilter, take
     where: redemptionWhere(v, f), orderBy: { createdAt: "desc" }, take,
     select: {
       id: true, ref: true, createdAt: true, day: true, productName: true, priceCents: true, discountBps: true, discountCents: true, payableCents: true, payer: true, staffName: true, settlementId: true, scanDistanceM: true,
-      institution: { select: { name: true } }, location: { select: { name: true } },
+      institution: { select: { name: true } }, location: { select: { name: true, companyName: true } },
       student: { select: { studentNumber: true, user: { select: { name: true } } } },
       coupon: { select: { codeLast4: true } },
     },

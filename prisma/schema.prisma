@@ -200,6 +200,13 @@ model MerchantLocation {
   lat         Float? // outlet position for the till's location check; null = not checked
   lng         Float?
   radiusM     Int      @default(150)
+  // The company that runs the outlet and its bank account (for Barista's records; Barista is paid as one).
+  companyName      String?
+  bankName         String?
+  bankBranch       String?
+  accountName      String?
+  accountNumberEnc String? // AES-GCM (SETTINGS_ENCRYPTION_KEY)
+  accountLast4     String?
 
   authorizations Authorization[]
   offerLinks     OfferLocation[]

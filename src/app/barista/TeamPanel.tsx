@@ -3,11 +3,16 @@ import { useCallback, useEffect, useState } from "react";
 import { api, toast } from "@/lib/client";
 import { DISTRICTS } from "@/lib/os/labels";
 import { NewAccountNotice } from "@/app/institution/StaffPanel";
+import { BulkOutlets } from "./BulkOutlets";
 
+interface Outlet {
+  id: string; name: string; code: string; district: string; inProgramme: boolean; redemptions: number; lat: number | null; lng: number | null; radiusM: number;
+  companyName: string | null; bankName: string | null; bankBranch: string | null; accountName: string | null; accountNumber: string | null; accountLast4: string | null;
+}
 interface Team {
   name: string;
   me: string;
-  outlets: { id: string; name: string; code: string; district: string; inProgramme: boolean; redemptions: number; lat: number | null; lng: number | null; radiusM: number }[];
+  outlets: Outlet[];
   staff: { id: string; name: string; email: string; role: "ADMIN" | "STAFF" }[];
 }
 
@@ -16,6 +21,7 @@ export function TeamPanel() {
   const [t, setT] = useState<Team | null>(null);
   const [login, setLogin] = useState<{ email: string; tempPassword: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState<string | null>(null);
   const load = useCallback(() => api<Team>("/coffee/team").then(setT).catch((e) => toast((e as Error).message)), []);
   useEffect(() => { load(); }, [load]);
   if (!t) return <p className="muted">Loading…</p>;
@@ -29,6 +35,16 @@ export function TeamPanel() {
     e.preventDefault();
     const form = e.currentTarget; const f = new FormData(form);
     run(() => api("/coffee/team/outlets", { method: "POST", json: { name: f.get("name"), code: f.get("code"), district: f.get("district") } }).then(() => form.reset()), "Outlet added");
+  };
+  const saveCompany = (o: Outlet, e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const str = (k: string) => String(f.get(k) ?? "").trim();
+    const acct = str("accountNumber");
+    run(() => api(`/coffee/team/outlets/${o.id}/company`, { method: "PUT", json: {
+      companyName: str("companyName"), bankName: str("bankName"), bankBranch: str("bankBranch"), accountName: str("accountName"),
+      ...(acct !== (o.accountNumber ?? "") && { accountNumber: acct }),
+    } }).then(() => setEditing(null)), `${o.name} company & bank details saved`);
   };
   const patch = (id: string, json: unknown, done: string) => run(() => api(`/coffee/team/outlets/${id}`, { method: "PATCH", json }), done);
   const setFromHere = (o: Team["outlets"][number]) => {
@@ -85,7 +101,28 @@ export function TeamPanel() {
                   ? <>📍 Location set · till phones must be within <b>{o.radiusM} m</b> · <a href={`https://www.google.com/maps?q=${o.lat},${o.lng}`} target="_blank" rel="noreferrer">View on map</a></>
                   : <span style={{ color: "var(--sun-ink, #9a5b00)" }}>⚠ No location yet: any phone can redeem for this outlet</span>}
               </div>
+              {editing === o.id ? (
+                <form className="ob-form" onSubmit={(e) => saveCompany(o, e)}>
+                  <div className="field ob-wide"><label htmlFor={`oc-${o.id}`}>Company name</label><input className="input" id={`oc-${o.id}`} name="companyName" defaultValue={o.companyName ?? ""} placeholder="e.g. Barista Lanka (Pvt) Ltd" maxLength={120} /></div>
+                  <div className="field"><label htmlFor={`ob-${o.id}`}>Bank</label><input className="input" id={`ob-${o.id}`} name="bankName" defaultValue={o.bankName ?? ""} placeholder="e.g. Commercial Bank" maxLength={80} /></div>
+                  <div className="field"><label htmlFor={`obr-${o.id}`}>Branch</label><input className="input" id={`obr-${o.id}`} name="bankBranch" defaultValue={o.bankBranch ?? ""} placeholder="e.g. Kollupitiya" maxLength={80} /></div>
+                  <div className="field"><label htmlFor={`oan-${o.id}`}>Account name</label><input className="input" id={`oan-${o.id}`} name="accountName" defaultValue={o.accountName ?? ""} placeholder="Name on the account" maxLength={120} /></div>
+                  <div className="field"><label htmlFor={`oac-${o.id}`}>Account number</label><input className="input" id={`oac-${o.id}`} name="accountNumber" defaultValue={o.accountNumber ?? ""} inputMode="numeric" autoComplete="off" placeholder="Digits only" pattern="[0-9][0-9 \-]{3,28}[0-9]" /></div>
+                  <div className="ob-wide" style={{ display: "flex", gap: 8 }}>
+                    <button className="btn btn-primary btn-sm" disabled={busy}>Save details</button>
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditing(null)}>Cancel</button>
+                  </div>
+                </form>
+              ) : (o.companyName || o.bankName || o.accountLast4) ? (
+                <div className="ob-card">
+                  <div className="ob-row"><span>Company</span><b>{o.companyName ?? "—"}</b></div>
+                  <div className="ob-row"><span>Bank</span><b>{[o.bankName, o.bankBranch].filter(Boolean).join(" · ") || "—"}</b></div>
+                  <div className="ob-row"><span>Account name</span><b>{o.accountName ?? "—"}</b></div>
+                  <div className="ob-row"><span>Account no.</span><b><AccountNo full={o.accountNumber} last4={o.accountLast4} /></b></div>
+                </div>
+              ) : <div className="meta" style={{ marginTop: 4 }}>No company or bank details yet.</div>}
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 6 }}>
+                {editing !== o.id && <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => setEditing(o.id)}>{o.companyName || o.accountLast4 ? "Edit company & bank" : "Add company & bank"}</button>}
                 <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => setFromHere(o)}>Use my current location</button>
                 <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => typeIn(o)}>Enter coordinates</button>
                 {o.lat != null && <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => radius(o)}>Range ({o.radiusM} m)</button>}
@@ -101,6 +138,7 @@ export function TeamPanel() {
           <div className="field"><label htmlFor="o-d">District</label><select className="select" id="o-d" name="district" defaultValue="Colombo">{DISTRICTS.map((d) => <option key={d}>{d}</option>)}</select></div>
           <button className="btn btn-primary" disabled={busy} style={{ justifySelf: "start" }}>Add outlet</button>
         </form>
+        <BulkOutlets onDone={load} />
       </div>
 
       <div className="card panel">
@@ -130,5 +168,17 @@ export function TeamPanel() {
         ))}
       </div>
     </div>
+  );
+}
+
+/** Shows ••••1234; tap to reveal the full number (it's only sent to Barista and platform admins). */
+function AccountNo({ full, last4 }: { full: string | null; last4: string | null }) {
+  const [show, setShow] = useState(false);
+  if (!last4) return <>—</>;
+  return (
+    <span style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
+      <code>{show && full ? full : `•••• ${last4}`}</code>
+      {full && <button type="button" className="ob-reveal" onClick={() => setShow(!show)}>{show ? "Hide" : "Show"}</button>}
+    </span>
   );
 }
