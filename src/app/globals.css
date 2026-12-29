@@ -593,3 +593,20 @@ html[data-cafe] main { padding-bottom: 0; }
 [data-theme="dark"] .bx-till small { color: #C9AAA2; }
 [data-theme="dark"] .bx-eye { background: #3A1B16; color: #FFB79C; }
 html:has(.bx) .appbar, html:has(.bx) .nav { display: none; }
+
+/* Coffee QR: cross-fade between codes, skeleton on first load, dim when out of date. */
+.qr-stack { position: relative; overflow: hidden; }
+.qr-layer { position: absolute; inset: 12px; display: block; transition: opacity .55s ease, transform .55s cubic-bezier(.2,.8,.2,1), filter .55s ease; }
+.qr-layer svg { width: 100%; height: 100%; display: block; }
+.qr-layer.in { opacity: 1; transform: scale(1); filter: blur(0); animation: qr-in .55s cubic-bezier(.2,.8,.2,1); }
+.qr-layer.out { opacity: 0; transform: scale(1.04); filter: blur(3px); }
+@keyframes qr-in { from { opacity: 0; transform: scale(.94); filter: blur(4px); } }
+.qr-skeleton { position: absolute; inset: 12px; border-radius: 12px; display: grid; place-items: center; overflow: hidden;
+  background: repeating-linear-gradient(90deg, #F1E7E3 0 14px, #FAF4F2 14px 28px), #F1E7E3; background-size: 28px 28px; }
+.qr-skeleton::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.75) 50%, transparent 70%); animation: qr-shimmer 1.2s ease-in-out infinite; }
+.qr-skel-cup { position: relative; z-index: 1; font-size: 34px; animation: qr-bob 1.2s ease-in-out infinite; }
+@keyframes qr-shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@keyframes qr-bob { 50% { transform: translateY(-4px); } }
+.qr-stack.is-stale .qr-layer { opacity: .18; filter: blur(2px); }
+.qr-stale-note { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 600; font-size: 14px; color: #680007; }
+@media (prefers-reduced-motion: reduce) { .qr-layer, .qr-layer.in { transition: opacity .2s; animation: none; filter: none; transform: none; } .qr-skeleton::after, .qr-skel-cup { animation: none; } }

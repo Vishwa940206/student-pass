@@ -200,47 +200,79 @@ function Success({ r, onDone }: { r: State["history"][number]; onDone: () => voi
   );
 }
 
-/** Fetches a new 60-second QR token whenever the last one runs out; watches for the redemption. */
+/**
+ * Shows the 60-second QR. The next code is fetched a few seconds before this one runs out and
+ * cross-faded in, so the QR never blanks; the ring drains smoothly with requestAnimationFrame.
+ */
+const PREFETCH_MS = 5000;
 function LiveCoupon({ state, onRedeemed, reload }: { state: State; onRedeemed: (r: State["history"][number]) => void; reload: () => Promise<State | null> }) {
-  const [svg, setSvg] = useState("");
+  const [layers, setLayers] = useState<{ id: number; svg: string }[]>([]);
   const [exp, setExp] = useState(0);
+  const [ttl, setTtl] = useState(60_000);
   const [secs, setSecs] = useState(60);
   const [error, setError] = useState<string | null>(null);
-  const [refreshing, setRefreshing] = useState(true);
+  const [stale, setStale] = useState(false);
+  const ring = useRef<SVGCircleElement>(null);
+  const expRef = useRef(0);
   const seen = useRef(state.history[0]?.ref ?? null);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     let cancelled = false;
+    let n = 0;
     const refresh = () => {
       if (document.hidden) { timer = setTimeout(refresh, 1000); return; } // don't burn tokens in the background
-      setRefreshing(true);
-      api<{ token: string; expiresAt: string }>("/coffee/qr", { method: "POST" })
+      api<{ token: string; expiresAt: string; ttlSeconds?: number }>("/coffee/qr", { method: "POST" })
         .then(async (t) => {
           const qr = await QRCode.toString(t.token, { type: "svg", errorCorrectionLevel: "M", margin: 0 });
           if (cancelled) return;
           const e = Date.parse(t.expiresAt);
-          setSvg(qr); setExp(e); setError(null); setRefreshing(false);
-          timer = setTimeout(refresh, Math.max(500, e - Date.now() + 150));
+          const id = ++n;
+          setLayers((l) => [...l.slice(-1), { id, svg: qr }]);
+          setTimeout(() => !cancelled && setLayers((l) => l.filter((x) => x.id === id)), 700); // drop the faded-out code
+          expRef.current = e; setExp(e); setTtl((t.ttlSeconds ?? 60) * 1000);
+          setError(null); setStale(false);
+          timer = setTimeout(refresh, Math.max(800, e - Date.now() - PREFETCH_MS));
         })
         .catch((e: ApiFailure) => {
           if (cancelled) return;
-          setRefreshing(false); setError(e.message);
-          if (e.code === "LIMIT" || e.code === "NO_COUPONS") { reload(); return; }
-          timer = setTimeout(refresh, 5000);
+          if (e.code === "LIMIT" || e.code === "NO_COUPONS") { setError(e.message); reload(); return; }
+          // Keep showing the current code while it's still valid; retry quickly.
+          if (Date.now() > expRef.current) { setStale(true); setError(e.message); }
+          timer = setTimeout(refresh, 2500);
         });
     };
     refresh();
-    const vis = () => { if (!document.hidden && Date.now() > exp - 1000) { clearTimeout(timer); refresh(); } };
+    const vis = () => { if (!document.hidden && Date.now() > expRef.current - PREFETCH_MS) { clearTimeout(timer); refresh(); } };
     document.addEventListener("visibilitychange", vis);
     return () => { cancelled = true; clearTimeout(timer); document.removeEventListener("visibilitychange", vis); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Smooth ring + once-a-second label. A refill animates; the drain is continuous.
   useEffect(() => {
-    const i = setInterval(() => setSecs(Math.max(0, Math.ceil((exp - Date.now()) / 1000))), 250);
-    return () => clearInterval(i);
-  }, [exp]);
+    let raf = 0;
+    let last = -1;
+    let lastFrac = 0;
+    // Count down to when the next code fades in (a few seconds before this one expires).
+    const end = exp - PREFETCH_MS, span = ttl - PREFETCH_MS;
+    const frame = () => {
+      const left = Math.max(0, end - Date.now());
+      const frac = exp ? Math.min(1, left / span) : 1;
+      const c = ring.current;
+      if (c) {
+        c.style.transition = frac - lastFrac > 0.15 ? "stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1)" : "none";
+        c.style.strokeDashoffset = String(RING * (1 - frac));
+      }
+      lastFrac = frac;
+      const s = Math.ceil(left / 1000);
+      if (s !== last) { last = s; setSecs(s); }
+      if (exp && Date.now() > exp) setStale(true);
+      raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(raf);
+  }, [exp, ttl]);
 
   // Watch for the till confirming the redemption.
   useEffect(() => {
@@ -259,12 +291,18 @@ function LiveCoupon({ state, onRedeemed, reload }: { state: State; onRedeemed: (
       <div className="qr-wrap coffee-qr">
         <svg className="ring" viewBox="0 0 250 250" aria-hidden="true">
           <circle cx="125" cy="125" r="120" stroke="rgba(127,127,140,.25)" />
-          <circle className="ring-c" cx="125" cy="125" r="120" strokeLinecap="round" style={{ strokeDasharray: `${((RING * secs) / 60).toFixed(1)} ${RING.toFixed(1)}` }} />
+          <circle ref={ring} className="ring-c" cx="125" cy="125" r="120" strokeLinecap="round" style={{ strokeDasharray: RING.toFixed(1) }} />
         </svg>
-        <div className="qr-box" role="img" aria-label="Your coffee QR code" style={{ opacity: refreshing && !svg ? 0.2 : 1 }} dangerouslySetInnerHTML={{ __html: svg }} />
+        <div className={`qr-box qr-stack${stale ? " is-stale" : ""}`} role="img" aria-label="Your coffee QR code" aria-busy={!layers.length}>
+          {!layers.length && <span className="qr-skeleton" aria-hidden="true"><span className="qr-skel-cup">☕</span></span>}
+          {layers.map((l, i) => (
+            <span key={l.id} className={`qr-layer${i === layers.length - 1 ? " in" : " out"}`} dangerouslySetInnerHTML={{ __html: l.svg }} />
+          ))}
+          {stale && layers.length > 0 && <span className="qr-stale-note">Getting a new code…</span>}
+        </div>
       </div>
       <div className="coffee-timer" aria-live="polite">
-        {refreshing ? "Refreshing…" : <>New code in <b>0:{String(secs).padStart(2, "0")}</b></>}
+        {!layers.length ? "Preparing your code…" : stale ? "Updating…" : <>New code in <b>0:{String(secs).padStart(2, "0")}</b></>}
       </div>
       {error && <div className="form-error" style={{ width: "100%" }}>{error}</div>}
       <p className="coffee-instr">Show this QR code to {state.partner} staff to redeem your {state.coffee?.youPayCents === 0 ? "free " : ""}coffee.</p>
