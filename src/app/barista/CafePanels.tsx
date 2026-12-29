@@ -31,6 +31,12 @@ export function CouponsPanel({ meta }: { meta: Meta }) {
   const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
+  const [drag, setDrag] = useState(false);
+  const pick = async (f: File) => {
+    if (f.size > 4 * 1024 * 1024) { toast("The file is larger than 4 MB. Split it into smaller files."); if (input.current) input.current.value = ""; return; }
+    if (!/\.xml$/i.test(f.name) && !/xml/.test(f.type)) { toast("Please choose an .xml file"); return; }
+    const next = { name: f.name, xml: await f.text() }; setFile(next); check(next);
+  };
   const reset = () => { setFile(null); setPreview(null); if (input.current) input.current.value = ""; };
   const check = async (f = file, d = def) => {
     if (!f) return;
@@ -55,12 +61,19 @@ export function CouponsPanel({ meta }: { meta: Meta }) {
         <div className="card panel">
           <h3 className="h-card">Upload coupon codes (XML)</h3>
           <p className="small muted" style={{ margin: 0 }}>You’ll see a preview first. Nothing is saved until you confirm, and the import is all-or-nothing.</p>
-          <div className="field"><label htmlFor="cp-file">XML file</label>
-            <input ref={input} className="input" id="cp-file" type="file" accept=".xml,text/xml,application/xml" onChange={async (e) => {
-              const f = e.target.files?.[0]; if (!f) return;
-              if (f.size > 4 * 1024 * 1024) { toast("The file is larger than 4 MB. Split it into smaller files."); e.target.value = ""; return; }
-              const next = { name: f.name, xml: await f.text() }; setFile(next); check(next);
-            }} /></div>
+          <div className="field"><span className="cp-label">XML file</span>
+            <label htmlFor="cp-file" className={`cp-drop${drag ? " is-drag" : ""}${file ? " has-file" : ""}`}
+              onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)}
+              onDrop={(e) => { e.preventDefault(); setDrag(false); const f = e.dataTransfer.files?.[0]; if (f) pick(f); }}>
+              <span className="cp-drop-ic" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z M14 3v5h5 M12 18v-6 M9 14.5l3-3 3 3" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              </span>
+              <span className="cp-drop-txt">
+                {file ? <><b>{file.name}</b><small>Ready · choose another file to replace it</small></> : <><b>Choose an XML file</b><small>or drag it here · up to 4 MB</small></>}
+              </span>
+              <span className="cp-drop-btn">{file ? "Change" : "Browse"}</span>
+              <input ref={input} className="sr" id="cp-file" type="file" accept=".xml,text/xml,application/xml" onChange={(e) => { const f = e.target.files?.[0]; if (f) pick(f); }} />
+            </label></div>
           <div className="field"><label htmlFor="cp-def">University for codes without one</label>
             <select className="select" id="cp-def" value={def} onChange={(e) => { setDef(e.target.value); check(file, e.target.value); }}>
               <option value="">None: the file says which university</option>
