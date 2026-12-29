@@ -44,7 +44,7 @@ export function CoffeeRedeem() {
 
       <div className="coffee-grid">
         <div className="card coffee-qr-card">
-          {success ? <Success r={success} onDone={() => { setSuccess(null); load(); }} />
+          {success ? <Success r={success} s={s} onDone={() => { setSuccess(null); load(); }} />
             : !s.eligible && s.nextAt ? <NextCoffee nextAt={s.nextAt} since={s.history[0]?.at ?? null} message={s.blockedMessage ?? ""} onReady={load} />
             : !s.eligible ? <Waiting message={s.blockedMessage ?? ""} />
             : !s.hasCoupon ? <Waiting message="No coffee coupons are available for your university right now. Please check back soon." />
@@ -52,14 +52,25 @@ export function CoffeeRedeem() {
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          {s.coffee && (
+          {s.coffee && s.sponsored && s.coffee.youPayCents === 0 ? (
+            <div className="card cf-treat">
+              <span className="cf-treat-badge">☕ It’s on us</span>
+              <h2 className="cf-treat-h">Your coffee is <em>free</em>.</h2>
+              <p className="cf-treat-p">{s.institution} treats you to a {s.partner} coffee every week. No cash, no card, nothing to pay. Just show your code at the counter and enjoy.</p>
+              <ul className="cf-treat-list">
+                <li><span>🎓</span>A gift from {s.institution}</li>
+                <li><span>☕</span>Freshly made by {s.partner}</li>
+                <li><span>💛</span>Nothing to pay, ever</li>
+              </ul>
+            </div>
+          ) : s.coffee && (
             <div className="card panel">
               <h2 className="h-card">Your coffee</h2>
               <div className="coffee-bill">
                 <div><span>{s.coffee.name}</span><b>{formatLkr(s.coffee.priceCents)}</b></div>
-                <div><span>{s.partner} discount</span><b>− {formatLkr(s.coffee.discountCents)}</b></div>
+                <div><span>{s.partner} student discount</span><b>− {formatLkr(s.coffee.discountCents)}</b></div>
                 {s.sponsored && <div><span>Paid by {s.institution}</span><b>− {formatLkr(s.coffee.priceCents - s.coffee.discountCents)}</b></div>}
-                <div className="total"><span>You pay</span><b>{s.coffee.youPayCents === 0 ? "Free" : formatLkr(s.coffee.youPayCents)}</b></div>
+                <div className="total"><span>You pay at the counter</span><b>{s.coffee.youPayCents === 0 ? "Free" : formatLkr(s.coffee.youPayCents)}</b></div>
               </div>
             </div>
           )}
@@ -75,10 +86,10 @@ export function CoffeeRedeem() {
           </div>
           <div className="card panel">
             <h2 className="h-card">History</h2>
-            {s.history.length === 0 ? <p className="muted" style={{ margin: 0 }}>No coffees yet. Your first one is waiting.</p> : s.history.map((h) => (
+            {s.history.length === 0 ? <p className="muted" style={{ margin: 0 }}>No coffees yet. Your first one is waiting for you.</p> : s.history.map((h) => (
               <div key={h.ref} className="list-row">
                 <div><b>{h.coffee}</b><div className="meta">{h.outlet} · {when(h.at)} · {h.ref}</div></div>
-                <div style={{ textAlign: "right" }}><span className="pill-ok">Redeemed ✓</span><div className="meta">{h.youPaidCents ? `You paid ${formatLkr(h.youPaidCents)}` : "Free"}</div></div>
+                <div style={{ textAlign: "right" }}><span className="pill-ok">Redeemed ✓</span><div className="meta">{h.youPaidCents ? `You paid ${formatLkr(h.youPaidCents)}` : s.sponsored ? `On ${s.institution}` : "Free"}</div></div>
               </div>
             ))}
           </div>
@@ -189,13 +200,29 @@ function Waiting({ message }: { message: string }) {
   );
 }
 
-function Success({ r, onDone }: { r: State["history"][number]; onDone: () => void }) {
+function Success({ r, s, onDone }: { r: State["history"][number]; s: State; onDone: () => void }) {
+  const free = !r.youPaidCents;
   return (
-    <div className="coffee-wait">
-      <div className="coffee-done" aria-hidden="true">✓</div>
-      <h2 className="h-card" style={{ margin: 0 }}>Enjoy your coffee!</h2>
-      <p className="muted" style={{ margin: 0 }}>{r.coffee} redeemed at {r.outlet} · {when(r.at)}<br />Receipt {r.ref} · {r.youPaidCents ? `you paid ${formatLkr(r.youPaidCents)}` : "free"}</p>
-      <button className="btn btn-ghost" onClick={onDone}>Done</button>
+    <div className="cf-yay" role="status">
+      <div className="cf-yay-art" aria-hidden="true">
+        <span className="cf-yay-steam"><i /><i /><i /></span>
+        <svg viewBox="0 0 120 130" width="120" height="130">
+          <rect x="18" y="14" width="84" height="16" rx="7" fill="#F15931" />
+          <rect x="28" y="6" width="64" height="10" rx="5" fill="#C8401C" />
+          <path d="M24 30 H96 L88 118 Q87 124 80 124 H40 Q33 124 32 118 Z" fill="#680007" />
+          <rect x="27" y="58" width="66" height="30" fill="#FAF4F2" />
+          <path d="M50 73 l7 7 l14 -15" fill="none" stroke="#F15931" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        <span className="cf-yay-spark s1">✦</span><span className="cf-yay-spark s2">✦</span><span className="cf-yay-spark s3">✦</span>
+      </div>
+      <h2 className="cf-yay-h">Grab your coffee! ☕</h2>
+      <p className="cf-yay-p">
+        {free
+          ? <>Your coffee is being made at {r.outlet}. {s.sponsored ? <>It’s on {s.institution}, so there’s nothing to pay.</> : <>There’s nothing to pay.</>} Enjoy every sip.</>
+          : <>Your coffee is being made at {r.outlet}. Please pay <b>{formatLkr(r.youPaidCents)}</b> at the counter. Enjoy!</>}
+      </p>
+      <p className="cf-yay-ref">{r.coffee} · {when(r.at)} · Receipt {r.ref}</p>
+      <button className="btn btn-primary" onClick={onDone}>Done</button>
     </div>
   );
 }
@@ -287,7 +314,7 @@ function LiveCoupon({ state, onRedeemed, reload }: { state: State; onRedeemed: (
 
   return (
     <div className="coffee-live">
-      <span className="cf-ready"><span className="status-dot" />Your {state.coffee?.youPayCents === 0 ? "free " : ""}coffee is ready</span>
+      <span className="cf-ready"><span className="status-dot" />{state.coffee?.youPayCents === 0 ? "Your free coffee is ready" : "Your coffee is ready"}</span>
       <div className="qr-wrap coffee-qr">
         <svg className="ring" viewBox="0 0 250 250" aria-hidden="true">
           <circle cx="125" cy="125" r="120" stroke="rgba(127,127,140,.25)" />
@@ -305,8 +332,10 @@ function LiveCoupon({ state, onRedeemed, reload }: { state: State; onRedeemed: (
         {!layers.length ? "Preparing your code…" : stale ? "Updating…" : <>New code in <b>0:{String(secs).padStart(2, "0")}</b></>}
       </div>
       {error && <div className="form-error" style={{ width: "100%" }}>{error}</div>}
-      <p className="coffee-instr">Show this QR code to {state.partner} staff to redeem your {state.coffee?.youPayCents === 0 ? "free " : ""}coffee.</p>
-      <p className="tiny muted" style={{ margin: 0, textAlign: "center" }}>The code changes every 60 seconds, so screenshots won’t work.</p>
+      <p className="coffee-instr">{state.sponsored && state.coffee?.youPayCents === 0
+        ? <>Show this code at any {state.partner} counter. Your coffee is on {state.institution}.</>
+        : <>Show this code at any {state.partner} counter to get your coffee.</>}</p>
+      <p className="tiny muted" style={{ margin: 0, textAlign: "center" }}>For your safety the code refreshes every minute, so screenshots won’t work.</p>
     </div>
   );
 }

@@ -610,3 +610,37 @@ html:has(.bx) .appbar, html:has(.bx) .nav { display: none; }
 .qr-stack.is-stale .qr-layer { opacity: .18; filter: blur(2px); }
 .qr-stale-note { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 600; font-size: 14px; color: #680007; }
 @media (prefers-reduced-motion: reduce) { .qr-layer, .qr-layer.in { transition: opacity .2s; animation: none; filter: none; transform: none; } .qr-skeleton::after, .qr-skel-cup { animation: none; } }
+
+/* Coffee page: "it's on us" card for sponsored students, and the after-scan celebration. */
+.cf-treat { position: relative; overflow: hidden; padding: 26px 26px 24px; display: flex; flex-direction: column; gap: 12px;
+  background: radial-gradient(90% 70% at 100% 0%, rgba(241,89,49,.18), transparent 60%), linear-gradient(160deg, #fff 0%, #FAF4F2 100%); border: 2px solid color-mix(in oklab, #F15931 28%, transparent); }
+.cf-treat::after { content: "☕"; position: absolute; right: -10px; bottom: -26px; font-size: 120px; opacity: .08; transform: rotate(-12deg); pointer-events: none; }
+.cf-treat-badge { align-self: flex-start; padding: 6px 12px; border-radius: 999px; background: #F15931; color: #fff; font-weight: 600; font-size: 13px; box-shadow: 0 6px 16px rgba(241,89,49,.3); }
+.cf-treat-h { margin: 0; font-family: var(--font-barista), var(--font-display), sans-serif; font-size: clamp(26px, 2.6vw, 34px); line-height: 1.1; color: #4D0005; letter-spacing: -.02em; }
+.cf-treat-h em { font-style: normal; color: #F15931; }
+.cf-treat-p { margin: 0; color: #6E4F48; line-height: 1.55; font-size: 15px; }
+.cf-treat-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; }
+.cf-treat-list li { display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 14.5px; color: #4D0005; }
+.cf-treat-list span { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: #fff; box-shadow: 0 2px 8px rgba(104,0,7,.08); }
+[data-theme="dark"] .cf-treat { background: radial-gradient(90% 70% at 100% 0%, rgba(241,89,49,.22), transparent 60%), linear-gradient(160deg, var(--surface), #241614); }
+[data-theme="dark"] .cf-treat-h, [data-theme="dark"] .cf-treat-list li { color: #FFE9E2; }
+[data-theme="dark"] .cf-treat-p { color: #C9AAA2; }
+[data-theme="dark"] .cf-treat-list span { background: #2A1310; }
+
+.cf-yay { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding: 8px 6px; max-width: 420px; margin: 0 auto; animation: cf-yay-in .5s cubic-bezier(.2,.8,.2,1); }
+.cf-yay-art { position: relative; width: 170px; height: 170px; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle, rgba(241,89,49,.22), transparent 70%); }
+.cf-yay-art svg { animation: cf-yay-pop .7s cubic-bezier(.2,1.4,.4,1) both; filter: drop-shadow(0 14px 18px rgba(104,0,7,.25)); }
+.cf-yay-steam { position: absolute; top: 2px; display: flex; gap: 10px; }
+.cf-yay-steam i { width: 6px; height: 26px; border-radius: 6px; background: linear-gradient(to top, rgba(241,89,49,.45), transparent); animation: cf-steam 2.2s ease-in-out infinite; }
+.cf-yay-steam i:nth-child(2) { animation-delay: -.7s; } .cf-yay-steam i:nth-child(3) { animation-delay: -1.4s; }
+.cf-yay-spark { position: absolute; color: #F15931; font-size: 18px; animation: cf-spark 1.8s ease-in-out infinite; }
+.cf-yay-spark.s1 { left: 10px; top: 40px; } .cf-yay-spark.s2 { right: 6px; top: 70px; animation-delay: -.6s; font-size: 14px; } .cf-yay-spark.s3 { left: 30px; bottom: 18px; animation-delay: -1.2s; font-size: 12px; color: #680007; }
+.cf-yay-h { margin: 0; font-family: var(--font-barista), var(--font-display), sans-serif; font-size: 30px; color: #4D0005; letter-spacing: -.02em; }
+.cf-yay-p { margin: 0; font-size: 16px; line-height: 1.55; color: #5A3E38; }
+.cf-yay-ref { margin: 0; font-size: 12.5px; color: #9A7D76; }
+[data-theme="dark"] .cf-yay-h { color: #FFE9E2; } [data-theme="dark"] .cf-yay-p { color: #D9BDB5; }
+@keyframes cf-yay-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes cf-yay-pop { from { transform: scale(.4) rotate(-10deg); opacity: 0; } }
+@keyframes cf-steam { 0% { transform: translateY(8px); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateY(-14px); opacity: 0; } }
+@keyframes cf-spark { 50% { transform: scale(1.4) rotate(20deg); opacity: .6; } }
+@media (prefers-reduced-motion: reduce) { .cf-yay, .cf-yay-art svg, .cf-yay-steam i, .cf-yay-spark { animation: none; } }
