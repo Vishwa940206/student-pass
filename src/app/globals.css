@@ -562,14 +562,75 @@ html[data-cafe] main { padding-bottom: 0; }
 .bx-till small { display: block; font-size: 12.5px; color: #7B5D56; }
 .bx-till em { margin-left: auto; font-style: normal; font-weight: 700; color: #F15931; font-size: 18px; }
 .bx-foot { margin: 4px 0 0; font-size: 12.5px; color: #9A7D76; line-height: 1.6; text-align: center; }
-.bx-float-a { animation: bx-bob 6s ease-in-out infinite; }
-.bx-float-b { animation: bx-bob 7s ease-in-out -2s infinite; }
-.bx-steam { stroke-dasharray: 220; animation: bx-steam 4.5s ease-in-out infinite; }
-.bx-steam.s2 { animation-delay: -1.5s; }
-.bx-steam.s3 { animation-delay: -3s; }
-@keyframes bx-bob { 50% { transform: translateY(-8px); } }
-@keyframes bx-steam { 0% { stroke-dashoffset: 220; opacity: 0; } 30% { opacity: .7; } 100% { stroke-dashoffset: -220; opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .bx-float-a, .bx-float-b, .bx-steam { animation: none; } }
+/* ── Barista sign-in motion: slow, soft, never busy ── */
+.bx-art { --px: 0; --py: 0; }
+.bx-svg * { transform-box: fill-box; }
+.bx-layer-back, .bx-layer-front, .bx-layer-beans, .bx-specks { transition: transform 1.2s cubic-bezier(.2,.7,.2,1); }
+.bx-layer-back { transform: translate(calc(var(--px) * -10px), calc(var(--py) * -6px)); }
+.bx-layer-front { transform: translate(calc(var(--px) * 8px), calc(var(--py) * 5px)); }
+.bx-layer-beans { transform: translate(calc(var(--px) * 18px), calc(var(--py) * 12px)); }
+.bx-specks { transform: translate(calc(var(--px) * 26px), calc(var(--py) * 16px)); }
+
+.bx-float-a { animation: bx-bob 7s cubic-bezier(.45,0,.55,1) infinite; }
+.bx-float-b { animation: bx-bob 8.5s cubic-bezier(.45,0,.55,1) -3s infinite; }
+.bx-shadow-a { transform-origin: center; animation: bx-shadow 7s cubic-bezier(.45,0,.55,1) infinite; }
+.bx-shadow-b { transform-origin: center; animation: bx-shadow 8.5s cubic-bezier(.45,0,.55,1) -3s infinite; }
+@keyframes bx-bob { 50% { transform: translateY(-9px); } }
+@keyframes bx-shadow { 50% { transform: scaleX(.9); opacity: .16; } }
+
+.bx-wisp { opacity: 0; animation: bx-wisp 7.5s cubic-bezier(.33,0,.4,1) infinite; transform-origin: 50% 100%; }
+.bx-wisp.w2 { animation-delay: -2.5s; }
+.bx-wisp.w3 { animation-delay: -5s; }
+@keyframes bx-wisp {
+  0% { opacity: 0; transform: translate(0, 18px) scale(.85, .7); }
+  25% { opacity: .9; }
+  55% { transform: translate(5px, -10px) scale(1, 1) skewX(-4deg); }
+  100% { opacity: 0; transform: translate(-4px, -34px) scale(1.08, 1.12) skewX(5deg); }
+}
+
+.bx-sheen { animation: bx-sheen 9s ease-in-out infinite; opacity: 0; }
+.bx-sheen.s-b { animation-delay: 1.2s; }
+@keyframes bx-sheen { 0%, 62% { transform: skewX(-18deg) translateX(0); opacity: 0; } 66% { opacity: 1; } 84%, 100% { transform: skewX(-18deg) translateX(300px); opacity: 0; } }
+
+.bx-crema-glint { transform-origin: 62% 70%; animation: bx-glint 12s linear infinite; }
+@keyframes bx-glint { to { transform: rotate(360deg); } }
+.bx-heart { transform-origin: center; animation: bx-heart 7s cubic-bezier(.45,0,.55,1) infinite; }
+@keyframes bx-heart { 50% { transform: scale(1.035); } }
+
+.bx-glow { transform-origin: center; animation: bx-glow 10s ease-in-out infinite; }
+@keyframes bx-glow { 50% { transform: scale(1.06); opacity: .8; } }
+
+.bx-bean { animation: bx-drift 11s cubic-bezier(.45,0,.55,1) infinite; }
+.bx-bean.b2 { animation-duration: 13s; animation-delay: -4s; }
+.bx-bean.b3 { animation-duration: 12s; animation-delay: -7s; }
+.bx-bean.b4 { animation-duration: 15s; animation-delay: -2s; }
+.bx-bean.b5 { animation-duration: 14s; animation-delay: -9s; }
+@keyframes bx-drift { 33% { transform: translate(3px, -6px) rotate(8deg); } 66% { transform: translate(-3px, -2px) rotate(-6deg); } }
+
+.bx-specks circle { opacity: 0; animation: bx-speck 6.5s ease-in-out infinite; }
+@keyframes bx-speck { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: .7; } 100% { opacity: 0; transform: translateY(-120px); } }
+
+/* entrance: everything settles in once, staggered */
+.bx-art-top, .bx-scene, .bx-kicker, .bx-quote span, .bx-quote em, .bx-chips li, .bx-form > * { animation: bx-in .9s cubic-bezier(.2,.7,.2,1) both; }
+.bx-quote span, .bx-quote em { display: block; }
+.bx-art-top { animation-delay: .05s; }
+.bx-scene { animation: bx-scene-in 1.3s cubic-bezier(.2,.7,.2,1) .1s both; }
+.bx-kicker { animation-delay: .35s; }
+.bx-quote span { animation-delay: .45s; }
+.bx-quote em { animation-delay: .58s; background: linear-gradient(90deg, #FF8A62 0%, #FFC2A6 45%, #FF8A62 60%) 0 0 / 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: bx-in .9s cubic-bezier(.2,.7,.2,1) .58s both, bx-shine 7s ease-in-out 2s infinite; }
+@keyframes bx-shine { 0%, 70% { background-position: 100% 0; } 100% { background-position: -120% 0; } }
+.bx-chips li:nth-child(1) { animation-delay: .72s; } .bx-chips li:nth-child(2) { animation-delay: .8s; } .bx-chips li:nth-child(3) { animation-delay: .88s; }
+.bx-form > :nth-child(1) { animation-delay: .15s; } .bx-form > :nth-child(2) { animation-delay: .22s; } .bx-form > :nth-child(3) { animation-delay: .29s; }
+.bx-form > :nth-child(4) { animation-delay: .36s; } .bx-form > :nth-child(5) { animation-delay: .43s; } .bx-form > :nth-child(6) { animation-delay: .5s; } .bx-form > :nth-child(n+7) { animation-delay: .57s; }
+@keyframes bx-in { from { opacity: 0; transform: translateY(14px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes bx-scene-in { from { opacity: 0; transform: translateY(26px) scale(.96); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .bx-svg *, .bx-art-top, .bx-scene, .bx-kicker, .bx-quote span, .bx-quote em, .bx-chips li, .bx-form > * { animation: none !important; }
+  .bx-wisp { opacity: .5; } .bx-sheen, .bx-specks circle { opacity: 0; }
+  .bx-layer-back, .bx-layer-front, .bx-layer-beans, .bx-specks { transform: none; }
+}
 @media (max-width: 900px) {
   .bx { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
   .bx-art { padding: 18px 20px 24px; gap: 6px; }
