@@ -12,7 +12,7 @@ export interface Skin {
 }
 
 export const SKINS: Skin[] = [
-  { id: "graphite", name: "Classic Graphite", bg: "linear-gradient(150deg,#1D1D28,#0B0B10 65%)", dark: true, mark: "var(--mint)", s: "#111118", ed: "MEMBER", ring: "0 0 0 1.5px rgba(182,255,110,.6)", swatch: "#14141B" },
+  { id: "graphite", name: "Classic Graphite", bg: "linear-gradient(150deg,#1D1D28,#0B0B10 65%)", dark: true, mark: "var(--mint)", s: "#111118", ed: "MEMBER", ring: "0 0 0 1.5px rgba(16,193,111,.65)", swatch: "#14141B" },
   { id: "aurora", name: "Aurora", bg: "var(--aurora)", mark: "#0B0B10", s: "var(--cyan)", ed: "MEMBER", swatch: "linear-gradient(120deg,var(--mint),var(--cyan),var(--lilac))" },
   { id: "sunset", name: "Sunset", bg: "var(--sunset)", mark: "#0B0B10", s: "var(--coral)", ed: "DROP 01", swatch: "linear-gradient(120deg,var(--sun),var(--coral),var(--pink))" },
   { id: "lilac", name: "Lilac Dream", bg: "radial-gradient(circle at 10% 0%,var(--lilac),transparent 45%),radial-gradient(circle at 100% 100%,var(--cyan),transparent 50%),var(--lilac)", mark: "#0B0B10", s: "var(--lilac)", ed: "MEMBER", swatch: "var(--lilac)" },

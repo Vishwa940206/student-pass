@@ -813,3 +813,40 @@ html:has(.bx) .appbar, html:has(.bx) .nav { display: none; }
 /* Footer contact */
 .foot-contact { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; font-weight: 700; color: var(--text); text-decoration: none; }
 .foot-contact:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ───── Pass card motion ───── */
+.pass { animation: pass-in .9s var(--ease) both; }
+.pass.is-live {
+  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform .6s var(--ease), box-shadow .6s var(--ease);
+  animation: pass-in .9s var(--ease) both, pass-float 7s ease-in-out 1s infinite;
+  will-change: transform;
+}
+.pass.is-live:hover { transition: transform .15s ease-out, box-shadow .6s var(--ease); }
+.pass-sheen { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; z-index: 1; }
+.pass-sheen::before {
+  content: ""; position: absolute; top: -50%; bottom: -50%; width: 38%; left: -60%;
+  background: linear-gradient(100deg, transparent 0%, rgba(255,255,255,.05) 30%, rgba(255,255,255,.22) 50%, rgba(255,255,255,.05) 70%, transparent 100%);
+  transform: rotate(18deg); mix-blend-mode: overlay;
+  animation: pass-sheen 6.5s cubic-bezier(.45,0,.2,1) 1.6s infinite;
+}
+.pass.dark .pass-sheen::before { mix-blend-mode: screen; background: linear-gradient(100deg, transparent 0%, rgba(255,255,255,.02) 30%, rgba(255,255,255,.1) 50%, rgba(255,255,255,.02) 70%, transparent 100%); }
+.pass .row { position: relative; z-index: 2; }
+.pass .pass-logo { display: inline-flex; position: relative; border-radius: 9px; animation: pass-logo-in .7s var(--spring) .25s both; }
+.pass .pass-logo::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(120deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%); background-size: 250% 100%; animation: pass-glint 6.5s ease-in-out 2.2s infinite; pointer-events: none; }
+.pass .edition { animation: pass-badge 3.6s ease-in-out 1.2s infinite; }
+.pass.is-live .nfc svg { animation: pass-nfc 2.8s ease-in-out infinite; transform-origin: left center; }
+.pass .name { animation: pass-text-in .8s var(--ease) .35s both; }
+.pass .meta { animation: pass-text-in .8s var(--ease) .45s both; }
+@keyframes pass-in { from { opacity: 0; translate: 0 18px; scale: .97; filter: blur(4px); } }
+@keyframes pass-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+@keyframes pass-sheen { 0% { left: -60%; } 55%, 100% { left: 130%; } }
+@keyframes pass-logo-in { from { opacity: 0; scale: .6; rotate: -12deg; } }
+@keyframes pass-glint { 0%, 70%, 100% { background-position: 150% 0; } 85% { background-position: -50% 0; } }
+@keyframes pass-badge { 0%, 100% { box-shadow: 0 0 0 0 rgba(16,193,111,0); } 50% { box-shadow: 0 0 0 5px rgba(16,193,111,.18); } }
+@keyframes pass-nfc { 0%, 100% { opacity: .55; scale: 1; } 50% { opacity: 1; scale: 1.08; } }
+@keyframes pass-text-in { from { opacity: 0; translate: 0 8px; } }
+@media (prefers-reduced-motion: reduce) {
+  .pass, .pass.is-live, .pass-sheen::before, .pass .pass-logo, .pass .pass-logo::after, .pass .edition, .pass .nfc svg, .pass .name, .pass .meta { animation: none !important; }
+  .pass.is-live { transform: none; }
+}
