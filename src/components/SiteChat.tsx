@@ -8,6 +8,7 @@ import { CONTACT_PHONE, CONTACT_PHONE_TEL } from "@/lib/contact";
 
 interface Msg { role: "user" | "assistant"; content: string; links?: { label: string; href: string }[] }
 const STORE = "sp-site-chat";
+const SEEN = "sp-site-chat-seen";
 const HIDDEN = ["/barista", "/pos", "/admin", "/institution", "/preview"];
 const SUGGESTIONS = ["What is Student Pass?", "How do I sign up?", "How does free coffee work?", "What offers are live?", "I’m a merchant. How do I join?"];
 const WELCOME: Msg = {
@@ -22,6 +23,9 @@ export function SiteChat() {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [nudge, setNudge] = useState(false);
+  const [seen, setSeen] = useState(true);
+  const [wave, setWave] = useState(false);
+  const [scrolling, setScrolling] = useState(false);
   const list = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
 
@@ -30,8 +34,16 @@ export function SiteChat() {
       const saved = sessionStorage.getItem(STORE);
       if (saved) setMsgs(JSON.parse(saved)); // eslint-disable-line react-hooks/set-state-in-effect -- restore once
     } catch { /* ignore */ }
-    const t = setTimeout(() => setNudge(true), 4000);
-    return () => clearTimeout(t);
+    let first = false;
+    try { first = !localStorage.getItem(SEEN); } catch { /* ignore */ }
+    setSeen(!first);
+    // First visit: a gentle wave (and on desktop a short hint) instead of a lingering message.
+    const timers = first ? [setTimeout(() => { setWave(true); setNudge(true); }, 4000), setTimeout(() => setNudge(false), 11000)] : [];
+    // While scrolling on phones the button shrinks out of the way.
+    let idle: ReturnType<typeof setTimeout> | undefined;
+    const onScroll = () => { setScrolling(true); clearTimeout(idle); idle = setTimeout(() => setScrolling(false), 700); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { timers.forEach(clearTimeout); clearTimeout(idle); window.removeEventListener("scroll", onScroll); };
   }, []);
   useEffect(() => { try { sessionStorage.setItem(STORE, JSON.stringify(msgs.slice(-30))); } catch { /* ignore */ } }, [msgs]);
   useEffect(() => { list.current?.scrollTo({ top: list.current.scrollHeight, behavior: "smooth" }); }, [msgs, busy, open]);
@@ -44,6 +56,11 @@ export function SiteChat() {
   }, [open]);
 
   if (HIDDEN.some((p) => path === p || path.startsWith(`${p}/`))) return null;
+
+  function markSeen() {
+    setSeen(true); setWave(false);
+    try { localStorage.setItem(SEEN, "1"); } catch { /* ignore */ }
+  }
 
   async function send(q: string) {
     const question = q.trim().slice(0, 600);
@@ -69,12 +86,13 @@ export function SiteChat() {
     <>
       <button
         type="button"
-        className={`sc-launch${open ? " is-open" : ""}`}
+        className={`sc-launch${open ? " is-open" : ""}${!seen && !open ? " has-ring" : ""}${wave && !open ? " wave" : ""}${scrolling && !open ? " is-scrolling" : ""}`}
         aria-label={open ? "Close the Student Pass assistant" : "Open the Student Pass assistant"}
         aria-expanded={open}
-        onClick={() => { setOpen((o) => !o); setNudge(false); }}
+        onClick={() => { setOpen((o) => !o); setNudge(false); markSeen(); }}
       >
         <span className="sc-launch-ic" aria-hidden>
+          {!seen && !open && <span className="sc-badge" />}
           {open ? (
             <svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
           ) : (
@@ -84,7 +102,7 @@ export function SiteChat() {
         <span className="sc-launch-t">{open ? "Close" : "Ask Student Pass"}</span>
       </button>
       {nudge && !open && fresh && (
-        <button type="button" className="sc-nudge" onClick={() => { setOpen(true); setNudge(false); }}>
+        <button type="button" className="sc-nudge" onClick={() => { setOpen(true); setNudge(false); markSeen(); }}>
           Questions about Student Pass? Ask me ✨
         </button>
       )}

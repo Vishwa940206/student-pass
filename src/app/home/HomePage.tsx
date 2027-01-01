@@ -3,6 +3,7 @@ import { Icon } from "@/components/Icon";
 import { area, FAQ, GAINS, MOMENTS, QUICK } from "@/lib/design";
 import { HomeDeals, HomeMoney, HomeProducts, HomeStats, HomeWallet } from "./HomeLive";
 import { HomeSearch, HomeStory } from "./HomeClient";
+import { BrainBand } from "./BrainBand";
 
 /** The super-app home from the design prototype, with live data where the backend exists. */
 export function HomePage() {
@@ -10,7 +11,10 @@ export function HomePage() {
     <div className="wrap">
       <section className="home-hero">
         <div className="hh-copy">
-          <span className="pill-label"><span className="dot-g" />Sri Lanka’s student super app</span>
+          <div className="hh-pills">
+            <span className="pill-label"><span className="dot-g" />Sri Lanka’s student super app</span>
+            <Link className="pill-label bb-pill" href="/for-institutions"><b>New</b>Brain OS for campuses <Icon name="i-arrow" size={14} /></Link>
+          </div>
           <h1 className="h-hero">Your student status gets you <span className="g-text">more.</span></h1>
           <p className="lead">Offers, student prices, fee payments, student loans and rewards: one app and one verified pass, wherever you study in Sri Lanka.</p>
           <HomeSearch />
@@ -29,6 +33,8 @@ export function HomePage() {
           ))}
         </div>
       </section>
+
+      <section className="sec-tight" id="brain-os"><BrainBand /></section>
 
       <section className="sec-tight"><HomeStory /></section>
 
