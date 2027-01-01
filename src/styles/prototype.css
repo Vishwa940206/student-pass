@@ -750,7 +750,7 @@ html[data-theme="dark"] .card{box-shadow:none}
 /* nav */
 .nav{background:var(--glass);border:1px solid var(--line);box-shadow:var(--shadow-sm);padding:8px 8px 8px 16px}
 .brand{font-family:var(--font-display);font-weight:700;letter-spacing:-.03em;font-size:17px}
-.brand-mark{width:32px;height:32px;border-radius:10px;background:var(--mint);display:flex;align-items:center;justify-content:center;color:#1D1D1F;--logo-s:var(--mint)}
+.brand-mark{width:32px;height:32px;border-radius:10px;background:#10C16F;display:flex;align-items:center;justify-content:center;color:#1C2220;--logo-s:#10C16F}
 .nav-links a,.nav-prod{color:var(--text-2);font-weight:600;font-size:14px}
 .nav-prod{position:relative;z-index:1;border:0;background:none;padding:10px 14px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;transition:color var(--t),background var(--t)}
 .nav-prod:hover,.nav-prod[aria-expanded="true"],.nav-prod.on{color:var(--text);background:var(--surface-2)}
