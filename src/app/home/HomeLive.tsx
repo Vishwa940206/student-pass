@@ -120,7 +120,7 @@ export function HomeStats() {
   const S4: [string, string][] = [
     [n ? String(n.offers) : "–", "student offers to explore"],
     [n ? String(n.institutions) : "–", "institutions in the directory"],
-    ["8", "Institution OS modules"],
+    ["8", "Brain OS modules"],
     ["30s", "QR refresh, so no screenshots"],
   ];
   return <>{S4.map(([v, l]) => <div key={l} className="stat-big reveal"><b>{v}</b><span>{l}</span></div>)}</>;

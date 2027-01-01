@@ -136,7 +136,7 @@ export function Nav() {
           <Link href="/offers" aria-current={cur("/offers")}>Offers</Link>
           <Link href="/shop" aria-current={cur("/shop")}>Shop</Link>
           <Link href="/campus" aria-current={cur("/campus")}>Campus Life</Link>
-          <Link href={role === "INSTITUTION_STAFF" ? "/institution" : "/for-institutions"} aria-current={cur("/institution") ?? cur("/for-institutions")}>Institutions</Link>
+          <Link href={role === "INSTITUTION_STAFF" ? "/institution" : "/for-institutions"} aria-current={cur("/institution") ?? cur("/for-institutions")}>Brain OS</Link>
           {portal && portal[0] !== "/institution" && <Link href={portal[0]} aria-current={cur(portal[0])}>{portal[1]}</Link>}
           {role === "ADMIN" && <Link href="/barista" aria-current={cur("/barista")}>Coffee</Link>}
         </nav>

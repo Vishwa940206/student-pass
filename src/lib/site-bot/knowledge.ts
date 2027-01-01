@@ -16,7 +16,8 @@ export const SITE_LINKS = {
   rewards: { label: "Pass Points", href: "/rewards" },
   campus: { label: "Campus Life", href: "/campus" },
   life: { label: "Jobs, housing & more", href: "/life" },
-  institutions: { label: "For institutions", href: "/for-institutions" },
+  institutions: { label: "Brain OS", href: "/for-institutions" },
+  pathfinder: { label: "Path finder", href: "/pathfinder" },
   account: { label: "Account", href: "/account" },
   privacy: { label: "Privacy", href: "/privacy" },
   call: { label: `Call ${CONTACT_PHONE}`, href: "tel:+94773439429" },
@@ -93,6 +94,12 @@ export const FAQ: Faq[] = [
     links: ["life"],
   },
   {
+    id: "pathfinder", title: "Career path finder",
+    keywords: ["career", "careers", "path", "pathway", "future", "after o/l", "after a/l", "o/l", "a/l", "what should i study", "become", "quiz", "aptitude"],
+    answer: "The path finder is for students after O/L or A/L. Answer five quick questions about your results and what you enjoy, and it shows careers that could suit you and the skills to start building. It’s free, with no sign-up.",
+    links: ["pathfinder"],
+  },
+  {
     id: "loans", title: "Student loans",
     keywords: ["loan", "loans", "borrow", "finance", "insurance", "wallet"],
     answer: "Student loans, the wallet and insurance are coming with licensed partners. They aren’t available yet; we’ll announce them in the app when they launch.",
@@ -100,8 +107,8 @@ export const FAQ: Faq[] = [
   },
   {
     id: "institutions", title: "For institutions",
-    keywords: ["institution", "institutions", "university", "college", "school", "campus partner", "crm", "admissions", "white label", "institution os", "partner with"],
-    answer: "Institution OS gives universities and colleges verified students, Campus Life, CRM, admissions, LMS, fees, analytics and an AI assistant, all under their own brand. Institutions license only what they need.",
+    keywords: ["brain os", "brain", "inspire brain", "institution", "institutions", "university", "college", "school", "campus partner", "crm", "admissions", "white label", "institution os", "partner with"],
+    answer: "Brain OS is the intelligent system that runs a whole campus, powered by Inspire Brain. It gives every role AI recommendations with reasons, plus Campus Life, LMS, CRM, admissions, fees and a management board, all under the institution’s own brand. Institutions license only what they need and can request a demo on the Brain OS page.",
     links: ["institutions", "call"],
   },
   {

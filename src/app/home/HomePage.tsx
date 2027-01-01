@@ -82,7 +82,7 @@ export function HomePage() {
         <div className="sec-head reveal"><div className="l"><span className="eyebrow">Your next step</span><h2 className="h-sec">Wherever you are in your studies.</h2></div></div>
         <div className="paths">
           {([
-            ["/preview#/pathways?start=quiz", "openday", "var(--lilac)", "i-path", "I’m exploring my options", "A short, optional aptitude check shows pathways that fit, and why.", "Start the assessment"],
+            ["/pathfinder", "openday", "var(--lilac)", "i-path", "I’m exploring my options", "Five quick questions about your results and what you enjoy show what you could become.", "Find your path"],
             ["/preview#/pathways?start=programmes", "budget", "var(--sun)", "i-search", "I know what I want to study", "Search programmes in Sri Lanka and abroad, compare with family, apply once.", "Search programmes"],
             ["/campus", "campus", "var(--mint)", "i-cal", "I’m already studying", "Your timetable, classes, assignments and campus life, in one app.", "Open Campus Life"],
           ] as const).map(([href, img, tint, icon, title, text, go]) => (
@@ -115,10 +115,10 @@ export function HomePage() {
           <Link className="card partner hover reveal" href="/for-institutions">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <figure className="partner-ph"><img src="/img/office.jpg" alt="" loading="lazy" decoding="async" /></figure>
-            <span className="eyebrow">For institutions</span>
-            <h3 className="h-sec" style={{ fontSize: "clamp(26px,3vw,38px)" }}>One brain for your whole institution.</h3>
-            <p className="muted">CRM, admissions, LMS, AI, payments and BI, white-labelled, with a Campus Life app your students open daily.</p>
-            <span className="link-more">Explore the Institution OS <Icon name="i-arrow" size={16} /></span>
+            <span className="eyebrow">Brain OS · for institutions</span>
+            <h3 className="h-sec" style={{ fontSize: "clamp(26px,3vw,38px)" }}>Put a brain behind your campus.</h3>
+            <p className="muted">The intelligent system that runs a whole campus: AI recommendations for every role, LMS, CRM, admissions, fees and a management board, under your brand.</p>
+            <span className="link-more">Explore Brain OS <Icon name="i-arrow" size={16} /></span>
           </Link>
           <a className="card partner hover reveal" href={area("merchants").href}>
             {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -30,7 +30,7 @@ export function Footer() {
             <a href={a("pathways")}>Offerletter</a><Link href="/campus">Campus Life</Link><a href={a("life")}>Jobs, housing &amp; more</a><a href="/preview#/cards">Card designs</a>
           </div>
           <div><b className="foot-h">Partners</b>
-            <Link href="/for-institutions">Institution OS</Link><Link href="/institution">Institution portal</Link>
+            <Link href="/for-institutions">Brain OS</Link><Link href="/institution">Institution portal</Link>
             <a href={a("merchants")}>For merchants</a><Link href="/pos">Merchant POS</Link>
           </div>
         </div>

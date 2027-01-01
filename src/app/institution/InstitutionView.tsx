@@ -109,7 +109,7 @@ export function InstitutionView() {
         </p>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           {blocked === 401 && <Link className="btn btn-primary" href="/login">Sign in</Link>}
-          <a className="btn btn-ghost" href="/for-institutions">What Institution OS includes</a>
+          <a className="btn btn-ghost" href="/for-institutions">What Brain OS includes</a>
         </div>
       </div>
     );
@@ -129,14 +129,14 @@ export function InstitutionView() {
             ? <img src={brand.logoUrl} alt="" className="inst-logo" />
             : <span className="inst-logo brand-initials">{data.institution.shortName.slice(0, 3)}</span>}
           <div>
-            <span className="eyebrow">Institution OS{brand.tagline ? ` · ${brand.tagline}` : ""}</span>
+            <span className="eyebrow">Brain OS{brand.tagline ? ` · ${brand.tagline}` : ""}</span>
             <h1 className="h-sec page-title" style={{ margin: 0 }}>{data.institution.name}.</h1>
           </div>
         </div>
         <p className="r">Signed in as {data.me.name} · {ROLE_NAME[data.me.staffRole]}</p>
       </div>
 
-      <Tabs tabs={tabs} value={tab} onChange={(t) => go(t)} label="Institution OS sections" />
+      <Tabs tabs={tabs} value={tab} onChange={(t) => go(t)} label="Brain OS sections" />
 
       {tab === "brain" && <BrainPanel go={go} />}
       {tab === "analytics" && <AnalyticsPanel />}
