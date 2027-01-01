@@ -5,6 +5,7 @@ import "./globals.css";
 import { Sprite } from "@/components/Sprite";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
+import { SiteChat } from "@/components/SiteChat";
 import { Toasts } from "@/components/Toasts";
 import { Reveal } from "@/components/Reveal";
 
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={null}><Nav /></Suspense>
         <main id="main">{children}</main>
         <Footer />
+        <Suspense fallback={null}><SiteChat /></Suspense>
         <Toasts />
         <Reveal />
       </body>

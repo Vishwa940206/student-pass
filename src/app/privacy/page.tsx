@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { CONTACT_PHONE, CONTACT_PHONE_TEL } from "@/lib/contact";
 
 export const metadata: Metadata = {
   title: "Privacy policy",
   description: "How Student Pass (Pvt) Ltd collects, uses and protects personal data on Student Pass and the Barista Till app.",
 };
 
-const UPDATED = "22 December 2026";
+const UPDATED = "1 January 2027";
 const CONTACT = process.env.NEXT_PUBLIC_SUPPORT_EMAIL;
 
 export default function Privacy() {
@@ -89,8 +90,8 @@ export default function Privacy() {
 
           <h2>Contact</h2>
           <p>
-            Student Pass (Pvt) Ltd, Sri Lanka.{" "}
-            {CONTACT ? <>Email <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.</> : <>Students can reach us through their institution; Barista staff through their Barista administrator.</>}
+            Student Pass (Pvt) Ltd, Sri Lanka. Call <a href={`tel:${CONTACT_PHONE_TEL}`}>{CONTACT_PHONE}</a>
+            {CONTACT ? <>, or email <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.</> : "."}
           </p>
         </article>
       </section>

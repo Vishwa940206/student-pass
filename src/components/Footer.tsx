@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/Icon";
 import { area } from "@/lib/design";
 import { COMING_SOON } from "@/lib/site";
+import { CONTACT_PHONE, CONTACT_PHONE_TEL } from "@/lib/contact";
 
 const a = (id: string) => area(id).href;
 
@@ -16,6 +17,10 @@ export function Footer() {
             <p className="muted small" style={{ margin: "12px 0 0", maxWidth: 280 }}>
               The student super app for Sri Lanka. Offers, shopping, payments, finance and campus life, with one verified pass.
             </p>
+            <a className="foot-contact" href={`tel:${CONTACT_PHONE_TEL}`} aria-label={`Call Student Pass on ${CONTACT_PHONE}`}>
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1l-2.2 2.2Z" fill="currentColor" /></svg>
+              {CONTACT_PHONE}
+            </a>
           </div>
           <div><b className="foot-h">Students</b>
             <Link href="/offers">Student offers</Link><a href={a("shop")}>Student Shop</a><a href={a("pay")}>Pay</a>
